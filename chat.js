@@ -24,7 +24,11 @@ document.body.insertAdjacentHTML("beforeend", `
 #ccrchat-cl img{display:block;width:220px;max-width:100%;min-height:80px;border-radius:10px}
 #ccrchat-cf{display:flex;align-items:center;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#fff;color:#5f6368;border-top:1px solid #dde1e6}
 #ccrchat-ct{flex:1;min-width:0;font-size:17px;padding:11px 6px;border:0;outline:0;background:none;color:#141415}
+#ccrchat-cf svg{width:30px;height:30px;stroke-width:1.6}
+#ccrchat-cf button,#ccrchat-cf label{min-width:48px;height:48px;border-radius:24px}
+#ccrchat-cf button:active,#ccrchat-cf label:active{background:#eef0f3}
 #ccrchat-send{color:#0068ff!important}
+#ccrchat-tray p{margin:0;padding:6px 4px;font-size:15px;color:#141415}
 #ccrchat-cf [hidden],#ccrchat-tray[hidden]{display:none!important}
 #ccrchat-tray{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff}
 #ccrchat-tray button{height:40px;border-radius:20px;background:#f0f2f5;padding:0 12px;font-size:18px}
@@ -35,11 +39,11 @@ document.body.insertAdjacentHTML("beforeend", `
 <div class="h"><button id="ccrchat-cx" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Chat nhóm</b><button id="ccrchat-cn" aria-label="Bật thông báo" title="Bật thông báo">${svg("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4")}</button></div>
 <div id="ccrchat-cs" role="status"></div><div id="ccrchat-cl"></div>
 <div id="ccrchat-tray" hidden></div>
-<form id="ccrchat-cf"><button type="button" id="ccrchat-emo" aria-label="Biểu tượng cảm xúc">${svg("M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM8 14c2 3 6 3 8 0M8.5 9v.5M15.5 9v.5")}</button>
+<form id="ccrchat-cf"><button type="button" id="ccrchat-emo" aria-label="Biểu tượng cảm xúc">${svg("M9 3h6c4.5 0 6 1.5 6 6v6c0 4.5-1.5 6-6 6H9c-4.5 0-6-1.5-6-6V9c0-4.5 1.5-6 6-6zM8.5 9v1M15.5 9v1M7.5 14c2.5 2.5 6.5 2.5 9 0M11.5 16v1a1.8 1.8 0 0 0 3.5 0v-1.5")}</button>
 <input id="ccrchat-ct" maxlength="1000" placeholder="Tin nhắn" autocomplete="off">
-<button type="button" id="ccrchat-more" aria-label="Trả lời nhanh">${svg("M5 10a2 2 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0M19 10a2 2 0 1 0 .01 0")}</button>
-<button type="button" id="ccrchat-mic" aria-label="Nói để nhập chữ">${svg("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M9 21h6")}</button>
-<label id="ccrchat-pic" aria-label="Gửi ảnh">${svg("M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 5 5 2-2 4 4M15 8.5h.01")}<input id="ccrchat-file" type="file" accept="image/*" hidden></label>
+<button type="button" id="ccrchat-more" aria-label="Trả lời nhanh">${svg("M4.5 10a2 2 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0M19.5 10a2 2 0 1 0 .01 0")}</button>
+<button type="button" id="ccrchat-mic" aria-label="Nói để nhập chữ">${svg("M12 3c-2-1.5-5-.5-5 3v5c0 3 3 4 5 3M3.5 11c0 8 11 10 14 3M10.5 18.5V22M7.5 22h6M13 11l3.500-8 3.500 8M14.200 8.500h4.600")}</button>
+<label id="ccrchat-pic" aria-label="Gửi ảnh">${svg("M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 6.5a2 2 0 1 0 .01 0M3 17c2-4 4-5 6-2.500s4 2 5.500 0 4-4 6.500-.500")}<input id="ccrchat-file" type="file" accept="image/*" hidden></label>
 <button id="ccrchat-send" aria-label="Gửi" hidden>${svg("M4 12l16-8-6 16-3-6z")}</button></form></div>`);
 const $ = id => document.getElementById(id);
 let last = 0, busy = false, owner = "", fid = localStorage.getItem("chat_fid");
@@ -198,7 +202,14 @@ $("ccrchat-more").onclick = () => openTray("quick", ["Đã nhận", "OK", "Đang
 let rec;
 $("ccrchat-mic").onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const fallback = () => { input.focus(); $("ccrchat-cs").textContent = "Hãy bấm nút micro trên bàn phím để đọc"; };
+  // mở bàn phím và hiện hướng dẫn ngay trên thanh nhập
+  const fallback = () => {
+    $("ccrchat-cs").textContent = "";
+    input.focus();
+    const p = document.createElement("p");
+    p.textContent = "🎤 Máy này chưa nhận giọng nói trực tiếp. Hãy bấm nút micro ở góc bàn phím rồi đọc.";
+    tray.replaceChildren(p); tray.dataset.kind = "voice"; tray.hidden = false;
+  };
   // app "Thêm vào MH chính" trên iPhone thường không nhận được giọng nói
   if (!SR || navigator.standalone) return fallback();
   if (rec) return rec.stop();
@@ -207,10 +218,14 @@ $("ccrchat-mic").onclick = () => {
   rec.onresult = e => {
     input.value = (before + " " + Array.from(e.results, r => r[0].transcript).join("")).trim().slice(0, 1000);
   };
-  rec.onerror = fallback;
+  let heard = false;
+  const wait = setTimeout(() => { if (!heard) { rec?.abort(); fallback(); } }, 7000);
+  rec.addEventListener("result", () => heard = true);
+  rec.addEventListener("end", () => clearTimeout(wait));
+  rec.onerror = () => { heard = true; fallback(); };
   rec.onend = () => { rec = null; bar(); if ($("ccrchat-cs").textContent === "Đang nghe…") $("ccrchat-cs").textContent = ""; };
   $("ccrchat-cs").textContent = "Đang nghe…";
-  rec.start();
+  try { rec.start(); } catch { rec = null; clearTimeout(wait); fallback(); }
 };
 function sync() {
   const now = auth().mnv || "";
