@@ -4,6 +4,8 @@ const auth = () => window.ccrAuth?.() || {};
 const name = () => window.findUser?.(auth().mnv)?.fullName || auth().mnv;
 
 const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+// biểu tượng từ Tabler Icons (giấy phép MIT)
+const tabler = p => svg("").replace('<path d=""/>', p);
 document.body.insertAdjacentHTML("beforeend", `
 <style>
 #ccrchat-cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:14px 18px;background:#0068ff;color:#fff;font-size:16px;box-shadow:0 4px 14px #0068ff55}
@@ -28,7 +30,6 @@ document.body.insertAdjacentHTML("beforeend", `
 #ccrchat-cf button,#ccrchat-cf label{min-width:48px;height:48px;border-radius:24px}
 #ccrchat-cf button:active,#ccrchat-cf label:active{background:#eef0f3}
 #ccrchat-send{color:#0068ff!important}
-#ccrchat-tray p{margin:0;padding:6px 4px;font-size:15px;color:#141415}
 #ccrchat-cf [hidden],#ccrchat-tray[hidden]{display:none!important}
 #ccrchat-tray{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff}
 #ccrchat-tray button{height:40px;border-radius:20px;background:#f0f2f5;padding:0 12px;font-size:18px}
@@ -39,11 +40,10 @@ document.body.insertAdjacentHTML("beforeend", `
 <div class="h"><button id="ccrchat-cx" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Chat nhóm</b><button id="ccrchat-cn" aria-label="Bật thông báo" title="Bật thông báo">${svg("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4")}</button></div>
 <div id="ccrchat-cs" role="status"></div><div id="ccrchat-cl"></div>
 <div id="ccrchat-tray" hidden></div>
-<form id="ccrchat-cf"><button type="button" id="ccrchat-emo" aria-label="Biểu tượng cảm xúc">${svg("M9 3h6c4.5 0 6 1.5 6 6v6c0 4.5-1.5 6-6 6H9c-4.5 0-6-1.5-6-6V9c0-4.5 1.5-6 6-6zM8.5 9v1M15.5 9v1M7.5 14c2.5 2.5 6.5 2.5 9 0M11.5 16v1a1.8 1.8 0 0 0 3.5 0v-1.5")}</button>
+<form id="ccrchat-cf"><button type="button" id="ccrchat-emo" aria-label="Biểu tượng cảm xúc">${tabler('<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 10l.01 0"/><path d="M15 10l.01 0"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>')}</button>
 <input id="ccrchat-ct" maxlength="1000" placeholder="Tin nhắn" autocomplete="off">
-<button type="button" id="ccrchat-more" aria-label="Trả lời nhanh">${svg("M4.5 10a2 2 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0M19.5 10a2 2 0 1 0 .01 0")}</button>
-<button type="button" id="ccrchat-mic" aria-label="Nói để nhập chữ">${svg("M12 3c-2-1.5-5-.5-5 3v5c0 3 3 4 5 3M3.5 11c0 8 11 10 14 3M10.5 18.5V22M7.5 22h6M13 11l3.500-8 3.500 8M14.200 8.500h4.600")}</button>
-<label id="ccrchat-pic" aria-label="Gửi ảnh">${svg("M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 6.5a2 2 0 1 0 .01 0M3 17c2-4 4-5 6-2.500s4 2 5.500 0 4-4 6.500-.500")}<input id="ccrchat-file" type="file" accept="image/*" hidden></label>
+<button type="button" id="ccrchat-more" aria-label="Trả lời nhanh">${tabler('<path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>')}</button>
+<label id="ccrchat-pic" aria-label="Gửi ảnh">${tabler('<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/>')}<input id="ccrchat-file" type="file" accept="image/*" hidden></label>
 <button id="ccrchat-send" aria-label="Gửi" hidden>${svg("M4 12l16-8-6 16-3-6z")}</button></form></div>`);
 const $ = id => document.getElementById(id);
 let last = 0, busy = false, owner = "", fid = localStorage.getItem("chat_fid");
@@ -164,7 +164,7 @@ $("ccrchat-cf").onsubmit = async e => {
   e.preventDefault();
   const text = $("ccrchat-ct").value.trim();
   if (!text) return;
-  $("ccrchat-ct").value = ""; bar(); rec?.abort();
+  $("ccrchat-ct").value = ""; bar();
   try { await api({ action: "send", text, name: name() }); navigator.vibrate?.(40); await load(); }
   catch (err) { $("ccrchat-ct").value = text; bar(); $("ccrchat-cs").textContent = err.message; }
 };
@@ -182,7 +182,7 @@ const input = $("ccrchat-ct"), tray = $("ccrchat-tray");
 function bar() {
   const has = !!input.value.trim();
   $("ccrchat-send").hidden = !has;
-  for (const i of ["more", "mic", "pic"]) $("ccrchat-" + i).hidden = has;
+  for (const i of ["more", "pic"]) $("ccrchat-" + i).hidden = has;
 }
 input.oninput = bar;
 input.onfocus = () => tray.hidden = true;
@@ -199,34 +199,6 @@ $("ccrchat-emo").onclick = () => openTray("emo", ["😀","😂","😊","😍","�
   t => { input.value += t; bar(); });
 $("ccrchat-more").onclick = () => openTray("quick", ["Đã nhận", "OK", "Đang kiểm tra", "Đang xử lý", "Đã xong", "Gọi cho tôi"],
   t => { input.value = t; tray.hidden = true; bar(); });
-let rec;
-$("ccrchat-mic").onclick = () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  // mở bàn phím và hiện hướng dẫn ngay trên thanh nhập
-  const fallback = () => {
-    $("ccrchat-cs").textContent = "";
-    input.focus();
-    const p = document.createElement("p");
-    p.textContent = "🎤 Máy này chưa nhận giọng nói trực tiếp. Hãy bấm nút micro ở góc bàn phím rồi đọc.";
-    tray.replaceChildren(p); tray.dataset.kind = "voice"; tray.hidden = false;
-  };
-  // app "Thêm vào MH chính" trên iPhone thường không nhận được giọng nói
-  if (!SR || navigator.standalone) return fallback();
-  if (rec) return rec.stop();
-  const before = input.value;
-  rec = new SR(); rec.lang = "vi-VN"; rec.interimResults = true;
-  rec.onresult = e => {
-    input.value = (before + " " + Array.from(e.results, r => r[0].transcript).join("")).trim().slice(0, 1000);
-  };
-  let heard = false;
-  const wait = setTimeout(() => { if (!heard) { rec?.abort(); fallback(); } }, 7000);
-  rec.addEventListener("result", () => heard = true);
-  rec.addEventListener("end", () => clearTimeout(wait));
-  rec.onerror = () => { heard = true; fallback(); };
-  rec.onend = () => { rec = null; bar(); if ($("ccrchat-cs").textContent === "Đang nghe…") $("ccrchat-cs").textContent = ""; };
-  $("ccrchat-cs").textContent = "Đang nghe…";
-  try { rec.start(); } catch { rec = null; clearTimeout(wait); fallback(); }
-};
 function sync() {
   const now = auth().mnv || "";
   $("ccrchat-cb").hidden = !now || document.getElementById("drawer")?.hidden === false;
