@@ -7,7 +7,10 @@ const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" st
 document.body.insertAdjacentHTML("beforeend", `
 <style>
 #ccrchat-cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:14px 18px;background:#0068ff;color:#fff;font-size:16px;box-shadow:0 4px 14px #0068ff55}
-#ccrchat-cp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#e9edf2;color:#141415}
+#ccrchat-cb{touch-action:none;user-select:none;-webkit-user-select:none}
+#ccrchat-n{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#e5252a;font:bold 13px/22px system-ui;padding:0 4px;box-sizing:border-box}
+#ccrchat-n[hidden]{display:none}
+#ccrchat-cp{touch-action:pan-y;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#e9edf2;color:#141415}
 #ccrchat-cp[hidden],#ccrchat-cb[hidden]{display:none}
 #ccrchat-cp .h{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:linear-gradient(90deg,#0085ff,#00b2f5);color:#fff}
 #ccrchat-cp .h b{flex:1;font-size:18px}
@@ -23,7 +26,7 @@ document.body.insertAdjacentHTML("beforeend", `
 #ccrchat-ct{flex:1;min-width:0;font-size:16px;padding:11px 16px;border:0;border-radius:22px;background:#f0f2f5;color:#141415}
 #ccrchat-cf button{background:#0068ff!important;color:#fff!important}
 </style>
-<button id="ccrchat-cb" hidden>Chat nhóm</button>
+<button id="ccrchat-cb" hidden>Chat nhóm<span id="ccrchat-n" hidden></span></button>
 <div id="ccrchat-cp" hidden>
 <div class="h"><button id="ccrchat-cx" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Chat nhóm</b><button id="ccrchat-cn" aria-label="Bật thông báo" title="Bật thông báo">${svg("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4")}</button></div>
 <div id="ccrchat-cs" role="status"></div><div id="ccrchat-cl"></div>
@@ -39,7 +42,7 @@ async function api(body) {
   return r;
 }
 async function load() {
-  if (busy || $("ccrchat-cp").hidden) return;
+  if (busy || !owner || document.hidden) return;
   busy = true;
   try {
     const { items } = await api({ action: "list", after: last });
@@ -47,9 +50,18 @@ async function load() {
     for (const m of items) { add(m); last = m.id; }
     if (!first && items.some(m => m.mnv !== auth().mnv)) navigator.vibrate?.(60);
     if (items.length) $("ccrchat-cl").scrollTop = $("ccrchat-cl").scrollHeight;
+    for (const m of items) if (m.mnv !== owner && m.id > read()) unread.add(m.id);
+    badge();
     $("ccrchat-cs").textContent = "";
   } catch (e) { $("ccrchat-cs").textContent = e.message; }
   busy = false;
+}
+const unread = new Set();
+const read = () => Number(localStorage.getItem("chat_read_" + owner)) || 0;
+function badge() {
+  if (!$("ccrchat-cp").hidden) { localStorage.setItem("chat_read_" + owner, last); unread.clear(); }
+  $("ccrchat-n").hidden = !unread.size;
+  $("ccrchat-n").textContent = unread.size > 9 ? "9+" : unread.size;
 }
 function add(m) {
   const box = document.createElement("div"), info = document.createElement("small");
@@ -94,7 +106,40 @@ async function push() {
   }
   await M.register(messaging, { vapidKey: self.VAPID_KEY, serviceWorkerRegistration: reg });
 }
-$("ccrchat-cb").onclick = () => { $("ccrchat-cp").hidden = false; load(); };
+const btn = $("ccrchat-cb");
+let drag, moved = false;
+function place(x, y) {
+  const left = Math.max(4, Math.min(x, innerWidth - btn.offsetWidth - 4));
+  const top = Math.max(60, Math.min(y, innerHeight - btn.offsetHeight - 24));
+  Object.assign(btn.style, { left: left + "px", top: top + "px", right: "auto", bottom: "auto" });
+}
+btn.onpointerdown = e => {
+  const r = btn.getBoundingClientRect();
+  drag = { x: e.clientX, y: e.clientY, left: r.left, top: r.top }; moved = false;
+  btn.setPointerCapture(e.pointerId);
+};
+btn.onpointermove = e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) > 8) moved = true;
+  if (moved) place(drag.left + dx, drag.top + dy);
+};
+btn.onpointerup = btn.onpointercancel = () => {
+  if (drag && moved) localStorage.setItem("chat_pos", JSON.stringify([btn.offsetLeft, btn.offsetTop]));
+  drag = null;
+};
+btn.onclick = () => {
+  if (moved) return;
+  $("ccrchat-cp").hidden = false; badge(); load();
+  $("ccrchat-cl").scrollTop = $("ccrchat-cl").scrollHeight;
+};
+let start;
+$("ccrchat-cp").ontouchstart = e => start = e.touches.length === 1 ? e.touches[0] : null;
+$("ccrchat-cp").ontouchend = e => {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;
+  if (dx > 80 && Math.abs(dy) < 60) $("ccrchat-cp").hidden = true;
+};
 $("ccrchat-cx").onclick = () => $("ccrchat-cp").hidden = true;
 $("ccrchat-cn").onclick = async () => {
   try {
@@ -122,10 +167,18 @@ $("ccrchat-file").onchange = async e => {
 function sync() {
   const now = auth().mnv || "";
   $("ccrchat-cb").hidden = !now || document.getElementById("drawer")?.hidden === false;
+  if (!btn.hidden && !btn.style.left) {
+    const pos = JSON.parse(localStorage.getItem("chat_pos") || "null");
+    if (pos) place(...pos);
+  }
   if (now === owner) return;
   if (!now && fid) api({ action: "off", fid }).catch(() => {});
   owner = now; last = 0; $("ccrchat-cl").textContent = ""; $("ccrchat-cp").hidden = true;
+  unread.clear(); badge(); load();
   if (now && window.Notification?.permission === "granted") push().catch(console.warn);
 }
 setInterval(sync, 300);
-setInterval(load, 10000);
+let tick = 0;
+// đang mở chat: tải mỗi 10 giây, đang đóng: 30 giây (đỡ tốn hạn mức)
+setInterval(() => { if (++tick % 3 === 0 || !$("ccrchat-cp").hidden) load(); }, 10000);
+document.addEventListener("visibilitychange", load);
