@@ -244,7 +244,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #kh-info dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
 #kh-link{color:var(--acct);font-weight:600;font-size:15px}
 #f-home{position:static;display:block;width:100%;height:760px}#f-home[hidden]{display:none}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0085ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0a84ff"><meta name="apple-mobile-web-app-capable" content="yes">
 </head><body>
 <header><button class="logo" id="logo" aria-label="Trang chủ"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20.5 7.5A9.5 9.5 0 1 0 23.5 14"/><circle cx="14" cy="14" r="2.6" fill="currentColor" stroke="none"/><path d="M23.5 14h0.01"/></svg><span>CCR SmartOps</span></button>
 <button class="ib" id="sbtn" aria-label="Tìm kiếm quy trình"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
@@ -632,6 +632,8 @@ input,select,textarea{font-size:max(16px,1em)!important}
 #srch.has{background:var(--bg)!important}
 .srt{padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important;box-shadow:0 4px 16px rgba(0,0,0,.12)}
 #srch.has #srout{padding-bottom:55vh!important}
+/* iOS 26+: thanh đầu đặc màu, dính mép trên để iOS không phủ mờ */
+body>header{position:sticky!important;top:0;z-index:20;width:100%;box-sizing:border-box;background:#0a84ff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 <script>(function(){
 var I=['<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/>','<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>','<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 17l-6-6-9 9"/>'];
