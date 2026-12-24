@@ -5,17 +5,17 @@ const name = () => window.findUser?.(auth().mnv)?.fullName || auth().mnv;
 
 document.body.insertAdjacentHTML("beforeend", `
 <style>
-#cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:14px 18px;background:#0068ff;color:#fff;font-size:16px}
-#cp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:var(--bg,#fff);color:var(--ink,#111);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#cp[hidden],#cb[hidden]{display:none}
-#cp div.r,#cp form{display:flex;gap:8px;padding:10px}
-#cl{flex:1;overflow:auto;padding:0 12px}#cl p{white-space:pre-wrap;overflow-wrap:anywhere}
-#ct{flex:1;min-width:0;font-size:16px;padding:10px}#cp button{padding:10px}
+#ccrchat-cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:14px 18px;background:#0068ff;color:#fff;font-size:16px}
+#ccrchat-cp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:var(--bg,#fff);color:var(--ink,#111);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#ccrchat-cp[hidden],#ccrchat-cb[hidden]{display:none}
+#ccrchat-cp div.r,#ccrchat-cp form{display:flex;gap:8px;padding:10px}
+#ccrchat-cl{flex:1;overflow:auto;padding:0 12px}#ccrchat-cl p{white-space:pre-wrap;overflow-wrap:anywhere}
+#ccrchat-ct{flex:1;min-width:0;font-size:16px;padding:10px}#ccrchat-cp button{padding:10px}
 </style>
-<button id="cb" hidden>Chat nhóm</button>
-<div id="cp" hidden><div class="r"><button id="cx">Đóng</button><button id="cn">Bật thông báo</button></div>
-<div id="cs" role="status"></div><div id="cl"></div>
-<form id="cf"><input id="ct" maxlength="1000" placeholder="Nhập tin nhắn" autocomplete="off"><button>Gửi</button></form></div>`);
+<button id="ccrchat-cb" hidden>Chat nhóm</button>
+<div id="ccrchat-cp" hidden><div class="r"><button id="ccrchat-cx">Đóng</button><button id="ccrchat-cn">Bật thông báo</button></div>
+<div id="ccrchat-cs" role="status"></div><div id="ccrchat-cl"></div>
+<form id="ccrchat-cf"><input id="ccrchat-ct" maxlength="1000" placeholder="Nhập tin nhắn" autocomplete="off"><button>Gửi</button></form></div>`);
 const $ = id => document.getElementById(id);
 let last = 0, busy = false, owner = "", fid = localStorage.getItem("chat_fid");
 
@@ -26,18 +26,18 @@ async function api(body) {
   return r;
 }
 async function load() {
-  if (busy || $("cp").hidden) return;
+  if (busy || $("ccrchat-cp").hidden) return;
   busy = true;
   try {
     const { items } = await api({ action: "list", after: last });
     for (const m of items) {
       const p = document.createElement("p");
       p.textContent = m.name + ": " + m.text;
-      $("cl").append(p); last = m.id;
+      $("ccrchat-cl").append(p); last = m.id;
     }
-    if (items.length) $("cl").scrollTop = $("cl").scrollHeight;
-    $("cs").textContent = "";
-  } catch (e) { $("cs").textContent = e.message; }
+    if (items.length) $("ccrchat-cl").scrollTop = $("ccrchat-cl").scrollHeight;
+    $("ccrchat-cs").textContent = "";
+  } catch (e) { $("ccrchat-cs").textContent = e.message; }
   busy = false;
 }
 async function push() {
@@ -58,29 +58,29 @@ async function push() {
   }
   await M.register(messaging, { vapidKey: self.VAPID_KEY, serviceWorkerRegistration: reg });
 }
-$("cb").onclick = () => { $("cp").hidden = false; load(); };
-$("cx").onclick = () => $("cp").hidden = true;
-$("cn").onclick = async () => {
+$("ccrchat-cb").onclick = () => { $("ccrchat-cp").hidden = false; load(); };
+$("ccrchat-cx").onclick = () => $("ccrchat-cp").hidden = true;
+$("ccrchat-cn").onclick = async () => {
   try {
     if (await Notification.requestPermission() !== "granted") throw new Error("Bạn chưa cho phép thông báo");
-    await push(); $("cs").textContent = "Đã bật thông báo";
-  } catch (e) { $("cs").textContent = "Lỗi: " + e.message; }
+    await push(); $("ccrchat-cs").textContent = "Đã bật thông báo";
+  } catch (e) { $("ccrchat-cs").textContent = "Lỗi: " + e.message; }
 };
-$("cf").onsubmit = async e => {
+$("ccrchat-cf").onsubmit = async e => {
   e.preventDefault();
-  const text = $("ct").value.trim();
+  const text = $("ccrchat-ct").value.trim();
   if (!text) return;
-  $("ct").value = "";
+  $("ccrchat-ct").value = "";
   try { await api({ action: "send", text, name: name() }); await load(); }
-  catch (err) { $("ct").value = text; $("cs").textContent = err.message; }
+  catch (err) { $("ccrchat-ct").value = text; $("ccrchat-cs").textContent = err.message; }
 };
 function sync() {
   const now = auth().mnv || "";
-  $("cb").hidden = !now;
+  $("ccrchat-cb").hidden = !now || document.getElementById("drawer")?.hidden === false;
   if (now === owner) return;
   if (!now && fid) api({ action: "off", fid }).catch(() => {});
-  owner = now; last = 0; $("cl").textContent = ""; $("cp").hidden = true;
+  owner = now; last = 0; $("ccrchat-cl").textContent = ""; $("ccrchat-cp").hidden = true;
   if (now && window.Notification?.permission === "granted") push().catch(console.warn);
 }
-setInterval(sync, 1000);
+setInterval(sync, 300);
 setInterval(load, 10000);
