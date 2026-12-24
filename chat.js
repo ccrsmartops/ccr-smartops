@@ -3,19 +3,32 @@ const V = "https://www.gstatic.com/firebasejs/13.5.0/firebase-";
 const auth = () => window.ccrAuth?.() || {};
 const name = () => window.findUser?.(auth().mnv)?.fullName || auth().mnv;
 
+const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 document.body.insertAdjacentHTML("beforeend", `
 <style>
-#ccrchat-cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:14px 18px;background:#0068ff;color:#fff;font-size:16px}
-#ccrchat-cp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:var(--bg,#fff);color:var(--ink,#111);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#ccrchat-cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:14px 18px;background:#0068ff;color:#fff;font-size:16px;box-shadow:0 4px 14px #0068ff55}
+#ccrchat-cp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#e9edf2;color:#141415}
 #ccrchat-cp[hidden],#ccrchat-cb[hidden]{display:none}
-#ccrchat-cp div.r,#ccrchat-cp form{display:flex;gap:8px;padding:10px}
-#ccrchat-cl{flex:1;overflow:auto;padding:0 12px}#ccrchat-cl p{white-space:pre-wrap;overflow-wrap:anywhere}
-#ccrchat-ct{flex:1;min-width:0;font-size:16px;padding:10px}#ccrchat-cp button{padding:10px}
+#ccrchat-cp .h{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:linear-gradient(90deg,#0085ff,#00b2f5);color:#fff}
+#ccrchat-cp .h b{flex:1;font-size:18px}
+#ccrchat-cp button,#ccrchat-cp label{display:grid;place-items:center;min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:inherit;cursor:pointer}
+#ccrchat-cn{background:#ffffff30!important}
+#ccrchat-cs{text-align:center;font-size:13px;color:#555;padding:4px}
+#ccrchat-cl{flex:1;overflow:auto;padding:4px 10px}
+#ccrchat-cl .m{width:fit-content;max-width:80%;margin:6px 0;padding:8px 12px;border-radius:16px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+#ccrchat-cl .me{margin-left:auto;background:#d5ebff}
+#ccrchat-cl small{display:block;font-size:11px;color:#6f7782}
+#ccrchat-cl img{display:block;width:220px;max-width:100%;min-height:80px;border-radius:10px}
+#ccrchat-cf{display:flex;align-items:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;color:#0068ff}
+#ccrchat-ct{flex:1;min-width:0;font-size:16px;padding:11px 16px;border:0;border-radius:22px;background:#f0f2f5;color:#141415}
+#ccrchat-cf button{background:#0068ff!important;color:#fff!important}
 </style>
 <button id="ccrchat-cb" hidden>Chat nhóm</button>
-<div id="ccrchat-cp" hidden><div class="r"><button id="ccrchat-cx">Đóng</button><button id="ccrchat-cn">Bật thông báo</button></div>
+<div id="ccrchat-cp" hidden>
+<div class="h"><button id="ccrchat-cx" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Chat nhóm</b><button id="ccrchat-cn" aria-label="Bật thông báo" title="Bật thông báo">${svg("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4")}</button></div>
 <div id="ccrchat-cs" role="status"></div><div id="ccrchat-cl"></div>
-<form id="ccrchat-cf"><input id="ccrchat-ct" maxlength="1000" placeholder="Nhập tin nhắn" autocomplete="off"><button>Gửi</button></form></div>`);
+<form id="ccrchat-cf"><label aria-label="Gửi ảnh">${svg("M4 5h16v14H4zM4 16l5-5 5 5 2-2 4 4M15 9h.01")}<input id="ccrchat-file" type="file" accept="image/*" hidden></label>
+<input id="ccrchat-ct" maxlength="1000" placeholder="Nhập tin nhắn" autocomplete="off"><button aria-label="Gửi">${svg("M4 12l16-8-6 16-3-6z")}</button></form></div>`);
 const $ = id => document.getElementById(id);
 let last = 0, busy = false, owner = "", fid = localStorage.getItem("chat_fid");
 
@@ -30,15 +43,38 @@ async function load() {
   busy = true;
   try {
     const { items } = await api({ action: "list", after: last });
-    for (const m of items) {
-      const p = document.createElement("p");
-      p.textContent = m.name + ": " + m.text;
-      $("ccrchat-cl").append(p); last = m.id;
-    }
+    const first = !last;
+    for (const m of items) { add(m); last = m.id; }
+    if (!first && items.some(m => m.mnv !== auth().mnv)) navigator.vibrate?.(60);
     if (items.length) $("ccrchat-cl").scrollTop = $("ccrchat-cl").scrollHeight;
     $("ccrchat-cs").textContent = "";
   } catch (e) { $("ccrchat-cs").textContent = e.message; }
   busy = false;
+}
+function add(m) {
+  const box = document.createElement("div"), info = document.createElement("small");
+  const mine = m.mnv === auth().mnv;
+  box.className = mine ? "m me" : "m";
+  info.textContent = (mine ? "" : m.name + ", ") + new Date(m.time).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  if (m.img) {
+    const img = new Image(); img.alt = "Ảnh";
+    api({ action: "img", id: m.id }).then(r => {
+      img.onload = () => $("ccrchat-cl").scrollTop = $("ccrchat-cl").scrollHeight;
+      img.src = "data:image/jpeg;base64," + r.data;
+    }).catch(() => img.alt = "Không tải được ảnh");
+    box.append(img);
+  } else box.append(m.text);
+  box.append(info); $("ccrchat-cl").append(box);
+}
+async function shrink(file) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.src = url; await img.decode();
+  const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = img.width * k; c.height = img.height * k;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  return c.toDataURL("image/jpeg", 0.7).split(",")[1];
 }
 async function push() {
   const { initializeApp } = await import(V + "app.js");
@@ -71,8 +107,17 @@ $("ccrchat-cf").onsubmit = async e => {
   const text = $("ccrchat-ct").value.trim();
   if (!text) return;
   $("ccrchat-ct").value = "";
-  try { await api({ action: "send", text, name: name() }); await load(); }
+  try { await api({ action: "send", text, name: name() }); navigator.vibrate?.(40); await load(); }
   catch (err) { $("ccrchat-ct").value = text; $("ccrchat-cs").textContent = err.message; }
+};
+$("ccrchat-file").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  $("ccrchat-cs").textContent = "Đang gửi ảnh…";
+  try {
+    await api({ action: "send", image: await shrink(file), name: name() });
+    navigator.vibrate?.(40); $("ccrchat-cs").textContent = ""; await load();
+  } catch (err) { $("ccrchat-cs").textContent = "Không gửi được ảnh: " + err.message; }
 };
 function sync() {
   const now = auth().mnv || "";
