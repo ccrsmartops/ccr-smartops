@@ -25,6 +25,7 @@ document.body.insertAdjacentHTML("beforeend", `
 #ccrchat-cl small{display:block;font-size:11px;color:#6f7782}
 #ccrchat-cl img{display:block;width:220px;max-width:100%;min-height:80px;border-radius:10px}
 #ccrchat-cf{display:flex;align-items:center;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#fff;color:#5f6368;border-top:1px solid #dde1e6}
+#ccrchat-cp.kb #ccrchat-cf{padding-top:2px;padding-bottom:2px}
 #ccrchat-ct{flex:1;min-width:0;font-size:17px;padding:11px 6px;border:0;outline:0;background:none;color:#141415}
 #ccrchat-cf svg{width:30px;height:30px;stroke-width:1.6}
 #ccrchat-cf button,#ccrchat-cf label{min-width:48px;height:48px;border-radius:24px}
@@ -217,3 +218,16 @@ let tick = 0;
 // đang mở chat: tải mỗi 10 giây, đang đóng: 30 giây (đỡ tốn hạn mức)
 setInterval(() => { if (++tick % 3 === 0 || !$("ccrchat-cp").hidden) load(); }, 10000);
 document.addEventListener("visibilitychange", load);
+
+// Bàn phím mở: khung chat co đúng phần màn hình còn thấy, ô nhập nằm sát bàn phím
+const panel = $("ccrchat-cp"), vv = window.visualViewport;
+function fit() {
+  if (!vv) return;
+  Object.assign(panel.style, { top: vv.offsetTop + "px", height: vv.height + "px", bottom: "auto" });
+  $("ccrchat-cl").scrollTop = $("ccrchat-cl").scrollHeight;
+}
+vv?.addEventListener("resize", fit);
+vv?.addEventListener("scroll", () => panel.style.top = vv.offsetTop + "px");
+$("ccrchat-ct").addEventListener("focus", () => panel.classList.add("kb"));
+$("ccrchat-ct").addEventListener("blur", () => panel.classList.remove("kb"));
+$("ccrchat-cb").addEventListener("click", fit);
