@@ -399,7 +399,7 @@ function render(){
   $('who').textContent='';
   if(me){var b=el('b',null,me.fullName);$('who').appendChild(b);$('who').appendChild(document.createTextNode(ROLE[me.role]||''))}else $('who').textContent='Chưa đăng nhập';
   $('lo').hidden=!me;$('cp').hidden=!me;
-  if(cur==='home')qcHome();
+  if(cur==='home'){qcHome();drawDuty()}
   var it=$('items');it.textContent='';
   [{k:'home',i:'🏠',t:'Trang chủ'}].concat(MODS).forEach(function(m){
     var b=el('button','mi'+(!me&&m.k!=='home'?' lock':''));b.appendChild(document.createTextNode(m.i+'  '+m.t));
@@ -501,6 +501,8 @@ $('lo').onclick=function(){r(SK);me=null;loaded={};$('f-qt').removeAttribute('sr
 var dutyOk=false;
 function fmtLeft(m){return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')}
 function drawDuty(){var b=$('duty');if(!b)return;var f=$('f-ls');
+  if(!me){dutyOk=false;if(!b.dataset.lock){b.dataset.lock='1';b.textContent='';b.appendChild(el('div','dt','🔒 Đăng nhập để xem ca đang trực'))}return}
+  delete b.dataset.lock;
   if(!f.getAttribute('srcdoc')){f.srcdoc=D.ls;loaded.ls=1}
   var d=null;try{var a=f.contentWindow.CCRRoster&&f.contentWindow.CCRRoster.current;d=a&&a.onDuty()}catch(x){}
   b.textContent='';dutyOk=!!d;
@@ -511,7 +513,7 @@ function drawDuty(){var b=$('duty');if(!b)return;var f=$('f-ls');
   if(d.off.length)b.appendChild(el('div','df','Nghỉ phép: '+d.off.map(function(x){return x.name}).join(', ')));
   var n=new Date(Date.now()+25200000);b.appendChild(el('div','df','Cập nhật '+String(n.getUTCHours()).padStart(2,'0')+':'+String(n.getUTCMinutes()).padStart(2,'0')+' · chạm để xem lịch đi ca'))}
 function dutyTick(){drawDuty();setTimeout(dutyTick,dutyOk?20000:700)}
-$('duty').onclick=function(){show('ls')};
+$('duty').onclick=function(){if(!me){openAuth('login','Hãy đăng nhập để xem ca đang trực.');return}show('ls')};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)drawDuty()});
 dutyTick();
 var h=(location.hash||'').slice(1);if(!h)try{h=sessionStorage.getItem('ccr_view')||''}catch(e){}show(['cl','qt','ls','kho','qtr'].indexOf(h)>=0&&me?h:'home');
