@@ -387,6 +387,11 @@ window.ccrYC=async function(b){b.auth=window.ccrAuth();
  localStorage.setItem('ccr_yc',JSON.stringify(a));return{ok:true,demo:b.accept?'Chạy thử: đã đồng ý, chưa ghi lên Sheet':''}};
 window.ccrAuth=function(){return me?{mnv:me.username,h:me.h||''}:{}};
 var me=sessUser(),pend=null,cur='home',loaded={},$=function(i){return document.getElementById(i)};
+/* Tài khoản bị khoá trên máy chủ thì tự đăng xuất, kể cả máy đã đăng nhập sẵn */
+function kiemKhoa(){if(!me)return;authPost({path:'/api/login',mnv:me.username,h:me.h||''}).catch(function(e){
+ if(e.message!=='Tài khoản đang bị khoá')return;
+ [localStorage,sessionStorage].forEach(function(k){try{k.removeItem(SK);k.removeItem('ccr_view')}catch(x){}});location.reload()})}
+setTimeout(kiemKhoa,1000);setInterval(kiemKhoa,60000);
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function render(){
   var fn=me?me.fullName.split(' ').pop():'';
