@@ -703,6 +703,16 @@ setInterval(function(){document.querySelectorAll('iframe').forEach(paint)},600);
 .qbox table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .qbox th,.qbox td{padding:8px 6px;border-bottom:1px solid #e6e8eb;text-align:right}.qbox th:first-child,.qbox td:first-child{text-align:left}
 .qbox tr.over td{color:#b91c1c;font-weight:700}
+#qhome{margin:0}#qhome[hidden]{display:none}
+.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#fff;border-radius:16px;padding:14px 8px 10px}
+.qdot{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;color:#141415;cursor:pointer;min-width:0}
+.qdot i{width:min(100%,92px);aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:5px solid #c5cad1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal}
+.qdot b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}.qdot u{text-decoration:none;font-size:10px;color:#6f7782}
+.qdot span{font-size:14px;font-weight:700}.qdot small{font-size:12px;color:#6f7782;text-align:center}
+.qdot.ok i{border-color:#15803d}.qdot.ok small{color:#15803d}
+.qdot.near i{border-color:#d97706}.qdot.near small{color:#92500a}
+.qdot.over i{border-color:#dc2626;background:#fff1f1}.qdot.over small,.qdot.over b{color:#b91c1c}
+#qhnote{margin:6px 4px 0;font-size:12px;color:#6f7782}#qhnote.old{color:#b91c1c}
 </style>
 <script id="qtr-js">
 (function(){
@@ -737,7 +747,20 @@ function chart(s,lim){
  o+='<path d="'+d+'" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linejoin="round"/>';
  s.pts.forEach(function(p,j){var alone=(!j||p[0]-s.pts[j-1][0]>9e5)&&(j===s.pts.length-1||s.pts[j+1][0]-p[0]>9e5);if(alone||j===s.pts.length-1)o+='<circle cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="3.5" fill="#0a84ff"/>'});
  return o+'</svg>'}
+/* 3 vòng tròn trên trang chủ */
+var home=document.createElement('div');home.id='qhome';
+home.innerHTML='<h3 class="zh">Quan trắc môi trường</h3><div class="qrow" id="qrow"></div><div id="qhnote"></div>';
+var pad=document.querySelector('#v-home .pad');pad.insertBefore(home,pad.firstChild);
+function logged(){return !!(window.ccrAuth&&window.ccrAuth().mnv)}
+function drawHome(){
+ home.hidden=!logged();if(home.hidden)return;
+ var t=Date.parse(data&&data.gio_do),old=!!QT_URL&&!!t&&Date.now()-t>9e5;
+ $('qrow').innerHTML=P.map(function(p){var a=info(p.k),c=a.c||(num(a.v)&&num(a.l)?'ok':''),st=c==='over'?'Vượt':c==='near'?'Gần ngưỡng':c==='ok'?'Đạt':'Chưa có';
+  return '<button type="button" class="qdot '+c+'" data-k="'+p.k+'" aria-label="'+p.n+' '+fmt(a.v)+' '+UNIT+', '+st+'"><i><b>'+fmt(a.v)+'</b><u>'+UNIT+'</u></i><span>'+p.n+'</span><small>'+st+'</small></button>'}).join('');
+ var n=$('qhnote');n.className=old||err?'old':'';
+ n.textContent=err?err:t?(old?'Số liệu cũ, đo lúc ':'Đo lúc ')+hm(t)+' ngày '+day(t):'Đang tải số liệu…'}
 function draw(){
+ drawHome();
  var m=$('qmsg'),t=Date.parse(data&&data.gio_do),msg=[];
  if(!QT_URL)msg.push('Chưa dán link dữ liệu. Đang hiện số liệu mẫu.');
  else{if(err)msg.push(err);if(t&&Date.now()-t>9e5)msg.push('Số liệu đã cũ hơn 15 phút, kiểm tra nguồn gửi file.')}
@@ -751,16 +774,21 @@ function draw(){
  $('qchart').innerHTML=v.length?chart(s,a.l)+'<div class="qstat"><div>Thấp nhất<b>'+fmt(Math.min.apply(null,v))+'</b></div><div>Trung bình<b>'+fmt(v.reduce(function(x,y){return x+y},0)/v.length)+'</b></div><div>Cao nhất<b>'+fmt(Math.max.apply(null,v))+'</b></div></div>':'<p class="qsub">Không có số liệu trong '+hours+' giờ qua.</p>';
  $('qtable').innerHTML='<table><thead><tr><th>Thời gian</th><th>'+UNIT+'</th><th>% giới hạn</th></tr></thead><tbody>'+s.pts.slice().reverse().map(function(q){return '<tr class="'+(num(a.l)&&q[1]>a.l?'over':'')+'"><td>'+hm(q[0])+' '+day(q[0])+'</td><td>'+fmt(q[1])+'</td><td>'+(a.l>0?Math.round(q[1]/a.l*100)+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>'}
 function load(){
- if(!QT_URL||busy||document.hidden||$('v-qtr').hidden)return;busy=true;
+ if(!QT_URL||busy||document.hidden||!logged()||($('v-qtr').hidden&&$('v-home').hidden))return;busy=true;
  fetch(QT_URL+'?t='+Date.now()).then(function(r){return r.json()}).then(function(j){
   if(j.error)throw new Error(j.error);data=j;err='';try{localStorage.setItem(KEY,JSON.stringify(j))}catch(e){}
  }).catch(function(e){err='Không lấy được số liệu mới ('+e.message+').'}).then(function(){busy=false;draw()})}
-window.qtrOpen=function(){sel=null;draw();load();if(!timer)timer=setInterval(function(){if(!$('v-qtr').hidden){load();if(QT_URL)draw()}},30000)};
+window.qtrOpen=function(){sel=null;draw();load();};
+timer=setInterval(function(){load();draw()},30000);
 $('qlist').onclick=function(e){var b=e.target.closest('.qcard');if(!b)return;sel=b.dataset.k;hours=1;draw();$('v-qtr').scrollTop=0};
+$('qrow').onclick=function(e){var b=e.target.closest('.qdot');if(!b)return;window.show('qtr');sel=b.dataset.k;hours=1;draw();$('v-qtr').scrollTop=0};
+/* cập nhật khi quay về trang chủ hoặc đăng nhập, đăng xuất */
+var mo=new MutationObserver(function(){draw();load()});
+mo.observe($('v-home'),{attributes:true,attributeFilter:['hidden']});mo.observe($('who'),{childList:true});
 $('qback').onclick=function(){sel=null;draw()};
 $('qseg').onclick=function(e){var h=+e.target.dataset.h;if(h){hours=h;draw()}};
 document.addEventListener('visibilitychange',load);
-if(!$('v-qtr').hidden)window.qtrOpen();
+if(!$('v-qtr').hidden)window.qtrOpen();else{draw();load()}
 })();
 </script>
 <script type="module" src="chat.js?v=8"></script>
