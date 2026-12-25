@@ -333,7 +333,7 @@ function ccrDeviceSave(name,blob){
   btn("Hủy",false,function(){done("declined")});
   w.appendChild(c);document.body.appendChild(w)})}
 var SK='ccr_current_session_v1',mem={};
-var MODS=[{k:'cl',i:'🧪',t:'Quản lý chất lượng',d:'Hệ số bột liệu, lò nung, nghiền than, nghiền xi'},{k:'qt',i:'📖',t:'Quy trình vận hành',d:'Lò nung, sự cố, nghiền, biểu đồ sấy lò'},{k:'ls',i:'🗓',t:'Lịch đi ca',d:'Ai trực ca A, B, C, lịch tháng theo kíp, phép năm'},{k:'kho',i:'📷',t:'Kho ảnh',d:'Tải lên và tìm ảnh màn hình vận hành, ảnh hiện trường'},{k:'qtr',i:'💨',t:'Chỉ số quan trắc',d:'NOx, CO, Bụi ống khói theo thời gian thực'}];
+var MODS=[{k:'qtr',i:'💨',t:'Chỉ số quan trắc',d:'NOx, CO, Bụi ống khói theo thời gian thực'},{k:'cl',i:'🧪',t:'Quản lý chất lượng',d:'Hệ số bột liệu, lò nung, nghiền than, nghiền xi'},{k:'qt',i:'📖',t:'Quy trình vận hành',d:'Lò nung, sự cố, nghiền, biểu đồ sấy lò'},{k:'ls',i:'🗓',t:'Lịch đi ca',d:'Ai trực ca A, B, C, lịch tháng theo kíp, phép năm'},{k:'kho',i:'📷',t:'Kho ảnh',d:'Tải lên và tìm ảnh màn hình vận hành, ảnh hiện trường'}];
 function g(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
 function r(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}
@@ -397,8 +397,8 @@ function render(){
   if(cur==='home')qcHome();
   var it=$('items');it.textContent='';
   [{k:'home',i:'🏠',t:'Trang chủ'}].concat(MODS).forEach(function(m){
-    var b=el('button','mi'+(!me&&m.k!=='home'&&m.k!=='kho'?' lock':''));b.appendChild(document.createTextNode(m.i+'  '+m.t));
-    if(!me&&m.k!=='home'&&m.k!=='kho')b.appendChild(el('small',null,'🔒'));
+    var b=el('button','mi'+(!me&&m.k!=='home'?' lock':''));b.appendChild(document.createTextNode(m.i+'  '+m.t));
+    if(!me&&m.k!=='home')b.appendChild(el('small',null,'🔒'));
     if(m.k===cur)b.setAttribute('aria-current','true');
     b.onclick=function(){drawer(false);show(m.k)};it.appendChild(b)});
 }
@@ -407,7 +407,7 @@ function qcHome(){var f=$('f-home');f.hidden=!me;$('qclock').hidden=!!me;
   else if(!f.getAttribute('srcdoc'))f.srcdoc=D.cl;else try{f.contentWindow.qcSync()}catch(e){}}
 function drawer(o){$('drawer').hidden=!o}
 function show(k){
-  if(k!=='home'&&k!=='kho'&&!me){pend=k;openAuth('login','Hãy đăng nhập để vào hạng mục này.');return}
+  if(k!=='home'&&!me){pend=k;openAuth('login','Hãy đăng nhập để vào hạng mục này.');return}
   cur=k;document.body.classList.toggle('kho',k==='kho');['home','cl','qt','ls','kho','qtr'].forEach(function(x){$('v-'+x).hidden=(x!==k)});
   if(k==='cl'&&loaded.cl){try{$('f-cl').contentWindow.qcSync()}catch(e){}}
   if((k==='cl'||k==='qt'||k==='ls')&&!loaded[k]){$('f-'+k).srcdoc=D[k];loaded[k]=1}
@@ -509,7 +509,7 @@ function dutyTick(){drawDuty();setTimeout(dutyTick,dutyOk?20000:700)}
 $('duty').onclick=function(){show('ls')};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)drawDuty()});
 dutyTick();
-var h=(location.hash||'').slice(1);if(!h)try{h=sessionStorage.getItem('ccr_view')||''}catch(e){}show(h==='kho'||(['cl','qt','ls','qtr'].indexOf(h)>=0&&me)?h:'home');
+var h=(location.hash||'').slice(1);if(!h)try{h=sessionStorage.getItem('ccr_view')||''}catch(e){}show(['cl','qt','ls','kho','qtr'].indexOf(h)>=0&&me?h:'home');
 
 
 </script>
@@ -671,7 +671,7 @@ var q=document.createElement('div');q.id='zq';q.innerHTML='<h3 class="zh">Chất
 var zm=document.createElement('section'),head=document.createElement('h3');head.className='zh';head.textContent='Chức năng';
 pad.append(q);var dh=document.createElement('h3');dh.className='zh';dh.textContent='Ca đang trực';pad.insertBefore(dh,$('duty'));
 setInterval(function(){var f=$('f-home');try{var b=f.contentDocument.body;if(!f.hidden&&b.offsetHeight>100){var x=Math.ceil(b.getBoundingClientRect().bottom)+12+'px';if(f.style.height!==x)f.style.height=x}}catch(e){}},600);
-var KEYS=['home','cl','qt','ls','kho','qtr'];
+var KEYS=['home','qtr','cl','qt','ls','kho'];
 function build(){var a=items.querySelectorAll('button');if(!a.length)return;l.textContent='';
  [].forEach.call(a,function(src,i){var k=KEYS[i]||'',n=k in KI?KI[k]:i%5,name=src.textContent.replace(/[^\p{L}\p{N}\s&,–-]/gu,'').trim();
   if(i){var r=document.createElement('button');r.className='zr';r.innerHTML='<i style="background:'+C[n]+'">'+svg(n)+'</i><span><b style="font-weight:400"></b><small></small></span>';
