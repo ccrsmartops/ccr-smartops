@@ -280,6 +280,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <div id="kh-full" hidden><div id="kh-scroll"><img id="kh-fimg" alt=""></div><button type="button" id="kh-fx">Đóng</button></div>
 <div id="kh-view" hidden><div class="kh-view-in"><div class="kh-bar"><button class="kh-ic" type="button" id="kh-x" aria-label="Đóng ảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Thông tin ảnh</h2></div><img id="kh-big" alt=""><dl id="kh-info"></dl><p style="margin:0 0 12px;text-align:center;font-size:13px;color:var(--mut)">Nhấn đúp hoặc chạm hai ngón vào ảnh để phóng to</p><a id="kh-link" target="_blank" rel="noopener">Mở ảnh gốc trên Google Drive</a></div></div>
 </section>
+<section class="view" id="v-qtr" hidden><div class="qw"><h2>Chỉ số quan trắc</h2><div class="qsub" id="qsub"></div><div class="qmsg" id="qmsg" role="status" hidden></div>
+<div id="qlist"></div>
+<div id="qdet" hidden><div class="qbar"><button type="button" id="qback" aria-label="Quay lại">←</button><b id="qname"></b></div>
+<div class="qseg" id="qseg" role="group" aria-label="Khoảng thời gian"><button type="button" data-h="1">1h</button><button type="button" data-h="2">2h</button><button type="button" data-h="12">12h</button><button type="button" data-h="24">24h</button></div>
+<div class="qbox" id="qchart"></div><div class="qbox" id="qtable"></div></div></div></section>
 </main>
 <div id="drawer" hidden><div class="ov" id="ov"></div><nav><div class="who" id="who"></div><div id="items"></div><div class="gap"></div><button class="mi" id="cp" hidden>🔑 Đổi mật khẩu</button><button class="mi" id="lo" hidden>🚪 Đăng xuất</button></nav></div>
 <div id="srch" hidden><div class="srt"><input id="srin" type="search" placeholder="Tìm trong toàn bộ ứng dụng…" autocomplete="off" enterkeyhint="search"><button class="btn sec" id="srx">Đóng</button></div><div id="srout"></div></div>
@@ -328,7 +333,7 @@ function ccrDeviceSave(name,blob){
   btn("Hủy",false,function(){done("declined")});
   w.appendChild(c);document.body.appendChild(w)})}
 var SK='ccr_current_session_v1',mem={};
-var MODS=[{k:'cl',i:'🧪',t:'Quản lý chất lượng',d:'Hệ số bột liệu, lò nung, nghiền than, nghiền xi'},{k:'qt',i:'📖',t:'Quy trình vận hành',d:'Lò nung, sự cố, nghiền, biểu đồ sấy lò'},{k:'ls',i:'🗓',t:'Lịch đi ca',d:'Ai trực ca A, B, C, lịch tháng theo kíp, phép năm'},{k:'kho',i:'📷',t:'Kho ảnh',d:'Tải lên và tìm ảnh màn hình vận hành, ảnh hiện trường'}];
+var MODS=[{k:'cl',i:'🧪',t:'Quản lý chất lượng',d:'Hệ số bột liệu, lò nung, nghiền than, nghiền xi'},{k:'qt',i:'📖',t:'Quy trình vận hành',d:'Lò nung, sự cố, nghiền, biểu đồ sấy lò'},{k:'ls',i:'🗓',t:'Lịch đi ca',d:'Ai trực ca A, B, C, lịch tháng theo kíp, phép năm'},{k:'kho',i:'📷',t:'Kho ảnh',d:'Tải lên và tìm ảnh màn hình vận hành, ảnh hiện trường'},{k:'qtr',i:'💨',t:'Chỉ số quan trắc',d:'NOx, CO, Bụi ống khói theo thời gian thực'}];
 function g(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
 function r(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}
@@ -403,11 +408,12 @@ function qcHome(){var f=$('f-home');f.hidden=!me;$('qclock').hidden=!!me;
 function drawer(o){$('drawer').hidden=!o}
 function show(k){
   if(k!=='home'&&k!=='kho'&&!me){pend=k;openAuth('login','Hãy đăng nhập để vào hạng mục này.');return}
-  cur=k;document.body.classList.toggle('kho',k==='kho');['home','cl','qt','ls','kho'].forEach(function(x){$('v-'+x).hidden=(x!==k)});
+  cur=k;document.body.classList.toggle('kho',k==='kho');['home','cl','qt','ls','kho','qtr'].forEach(function(x){$('v-'+x).hidden=(x!==k)});
   if(k==='cl'&&loaded.cl){try{$('f-cl').contentWindow.qcSync()}catch(e){}}
   if((k==='cl'||k==='qt'||k==='ls')&&!loaded[k]){$('f-'+k).srcdoc=D[k];loaded[k]=1}
   if(k==='qt'&&pendH){var ph=pendH;pendH=null;qtGo(ph,0)}
   if(k==='kho'&&window.khoOpen)window.khoOpen();
+  if(k==='qtr'&&window.qtrOpen)window.qtrOpen();
   try{sessionStorage.setItem('ccr_view',k)}catch(e){}
   try{history.replaceState(null,'','#'+k)}catch(e){}
   render();
@@ -503,7 +509,7 @@ function dutyTick(){drawDuty();setTimeout(dutyTick,dutyOk?20000:700)}
 $('duty').onclick=function(){show('ls')};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)drawDuty()});
 dutyTick();
-var h=(location.hash||'').slice(1);if(!h)try{h=sessionStorage.getItem('ccr_view')||''}catch(e){}show(h==='kho'||(['cl','qt','ls'].indexOf(h)>=0&&me)?h:'home');
+var h=(location.hash||'').slice(1);if(!h)try{h=sessionStorage.getItem('ccr_view')||''}catch(e){}show(h==='kho'||(['cl','qt','ls','qtr'].indexOf(h)>=0&&me)?h:'home');
 
 
 </script>
@@ -655,9 +661,9 @@ input,select,textarea{font-size:max(16px,1em)!important}
 body>header{position:sticky!important;top:0;z-index:20;width:100%;box-sizing:border-box;background:#0a84ff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 <script>(function(){
-var I=['<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/>','<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>','<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 17l-6-6-9 9"/>'];
-var KI={home:0,cl:1,qt:2,ls:3,kho:4},C=['#0a84ff','#12a879','#f08a24','#7b61ff','#e5487a'],
- S={cl:'Theo dõi xu hướng và số liệu chất lượng',qt:'Hướng dẫn vận hành, biểu đồ sấy lò',ls:'Ca trực A, B, C và phép năm',kho:'Xem và lưu hình ảnh'};
+var I=['<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/>','<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>','<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 17l-6-6-9 9"/>','<path d="M3 8h11a3 3 0 10-3-3"/><path d="M3 12h16a3 3 0 11-3 3"/><path d="M3 16h7"/>'];
+var KI={home:0,cl:1,qt:2,ls:3,kho:4,qtr:5},C=['#0a84ff','#12a879','#f08a24','#7b61ff','#e5487a','#0e8fa8'],
+ S={cl:'Theo dõi xu hướng và số liệu chất lượng',qt:'Hướng dẫn vận hành, biểu đồ sấy lò',ls:'Ca trực A, B, C và phép năm',kho:'Xem và lưu hình ảnh',qtr:'NOx, CO, Bụi theo thời gian thực'};
 var svg=function(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>'};
 var $=function(i){return document.getElementById(i)},h=$('v-home'),items=$('items');
 var pad=h.querySelector('.pad'),l=document.createElement('div');l.id='zl';
@@ -665,7 +671,7 @@ var q=document.createElement('div');q.id='zq';q.innerHTML='<h3 class="zh">Chất
 var zm=document.createElement('section'),head=document.createElement('h3');head.className='zh';head.textContent='Chức năng';
 pad.append(q);var dh=document.createElement('h3');dh.className='zh';dh.textContent='Ca đang trực';pad.insertBefore(dh,$('duty'));
 setInterval(function(){var f=$('f-home');try{var b=f.contentDocument.body;if(!f.hidden&&b.offsetHeight>100){var x=Math.ceil(b.getBoundingClientRect().bottom)+12+'px';if(f.style.height!==x)f.style.height=x}}catch(e){}},600);
-var KEYS=['home','cl','qt','ls','kho'];
+var KEYS=['home','cl','qt','ls','kho','qtr'];
 function build(){var a=items.querySelectorAll('button');if(!a.length)return;l.textContent='';
  [].forEach.call(a,function(src,i){var k=KEYS[i]||'',n=k in KI?KI[k]:i%5,name=src.textContent.replace(/[^\p{L}\p{N}\s&,–-]/gu,'').trim();
   if(i){var r=document.createElement('button');r.className='zr';r.innerHTML='<i style="background:'+C[n]+'">'+svg(n)+'</i><span><b style="font-weight:400"></b><small></small></span>';
@@ -676,5 +682,86 @@ var CSS='*{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Se
 function paint(f){try{var d=f.contentDocument;if(!d||!d.head)return;if(!d.getElementById('zs')){var s=d.createElement('style');s.id='zs';s.textContent=CSS;d.head.appendChild(s);d.documentElement.setAttribute('data-ccr','light')}d.querySelectorAll('iframe').forEach(paint)}catch(e){}}
 setInterval(function(){document.querySelectorAll('iframe').forEach(paint)},600);
 })();</script>
+<style id="qtr-css">
+#v-qtr{background:#eef0f3;color:#141415}#v-qtr [hidden]{display:none!important}
+.qw{max-width:700px;margin:0 auto;padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 32px)}
+.qw h2{margin:0;font-size:20px}.qsub{font-size:13px;color:#6f7782;margin:4px 0 12px;line-height:1.5}
+.qmsg{padding:10px 12px;border-radius:12px;background:#fff4d6;color:#7a4b00;font-size:14px;margin-bottom:10px}
+.qcard{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:0;border-left:6px solid #15803d;border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.qcard.near{border-left-color:#d97706}.qcard.over{border-left-color:#dc2626;background:#fff1f1}
+.qcard span{display:flex;justify-content:space-between;font-size:15px;font-weight:700}
+.qcard b{display:block;font-size:40px;line-height:1.2;font-variant-numeric:tabular-nums}.qcard b i{font-style:normal;font-size:14px;font-weight:500;color:#6f7782;margin-left:6px}
+.qcard small{font-size:13px;color:#6f7782}
+.over em{color:#b91c1c}.near em{color:#92500a}.qcard em{font-style:normal;color:#15803d}.qcard.over em{color:#b91c1c}.qcard.near em{color:#92500a}
+.qbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.qbar button{width:44px;height:44px;border:0;border-radius:12px;background:#fff;font-size:20px;cursor:pointer;color:#0068ff}
+.qseg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:12px;padding:4px;margin-bottom:10px}
+.qseg button{min-height:40px;border:0;border-radius:9px;background:none;font:inherit;font-weight:700;color:#6f7782;cursor:pointer}
+.qseg button[aria-pressed=true]{background:#0a84ff;color:#fff}
+.qbox{background:#fff;border-radius:14px;padding:10px;margin-bottom:10px}.qbox svg{display:block;width:100%;height:auto}
+.qstat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;color:#6f7782}.qstat b{display:block;font-size:18px;color:#141415}
+.qbox table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.qbox th,.qbox td{padding:8px 6px;border-bottom:1px solid #e6e8eb;text-align:right}.qbox th:first-child,.qbox td:first-child{text-align:left}
+.qbox tr.over td{color:#b91c1c;font-weight:700}
+</style>
+<script id="qtr-js">
+(function(){
+/* DÁN link Web App (kết thúc bằng /exec) vào giữa hai dấu nháy bên dưới */
+var QT_URL='';
+var UNIT='mg/Nm³', KEY='ccr_qtr_cache';
+var P=[{k:'NOx',n:'NOx'},{k:'CO',n:'CO'},{k:'Dust',n:'Bụi'}];
+/* Số liệu mẫu từ solieu.json, chỉ hiện khi chưa dán link */
+var MAU={tram:'Xi Măng Cẩm Phả - Ống Khói Chính',gio_do:'2026-12-25T16:35:00+07:00',so_lieu:{CO:{gia_tri:206.569,gioi_han:250},NOx:{gia_tri:652.6284,gioi_han:640.1},Dust:{gia_tri:25.3605,gioi_han:30}}};
+var data=null,err='',sel=null,hours=1,timer=null,busy=false;
+var $=function(i){return document.getElementById(i)};
+if(!QT_URL)data=MAU;else try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function num(v){return typeof v==='number'&&isFinite(v)}
+function fmt(v){return num(v)?v.toLocaleString('vi-VN',{maximumFractionDigits:1,minimumFractionDigits:1}):'—'}
+function hm(t){return new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Ho_Chi_Minh'})}
+function day(t){return new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'Asia/Ho_Chi_Minh'})}
+function info(k){var x=data&&data.so_lieu&&data.so_lieu[k]||{},v=x.gia_tri,l=x.gioi_han,c=!num(v)||!num(l)?'':v>l?'over':v>=l*0.9?'near':'';return{v:v,l:l,c:c,s:!num(v)?'Không có số liệu':c==='over'?'Vượt giới hạn':c==='near'?'Gần giới hạn':'Đạt'}}
+function series(k){
+ var i={CO:1,NOx:2,Dust:3}[k],m={};
+ ((data&&data.lich_su)||[]).forEach(function(r){if(num(r[i]))m[r[0]]=r[i]});
+ var t=Date.parse(data&&data.gio_do),v=info(k).v;if(t&&num(v))m[t]=v;
+ /* Số liệu mẫu: tính mốc "hiện tại" theo giờ đo của mẫu */
+ var end=QT_URL?Date.now():t,from=end-hours*36e5;
+ return{from:from,end:end,pts:Object.keys(m).map(Number).sort(function(a,b){return a-b}).filter(function(x){return x>=from&&x<=Math.max(end,t)}).map(function(x){return[x,m[x]]})}}
+function chart(s,lim){
+ var W=360,H=220,L=40,R=10,T=12,B=26,max=Math.max.apply(null,s.pts.map(function(p){return p[1]}).concat(num(lim)?[lim]:[],[1]))*1.12;
+ var x=function(t){return L+(W-L-R)*Math.min(1,(t-s.from)/(s.end-s.from))},y=function(v){return T+(H-T-B)*(1-Math.max(0,v)/max)},o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Đồ thị xu hướng">',i;
+ for(i=0;i<=4;i++){var v=max*i/4;o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e6e8eb"/><text x="'+(L-5)+'" y="'+(y(v)+4)+'" font-size="10" fill="#6f7782" text-anchor="end">'+Math.round(v)+'</text>'}
+ for(i=0;i<=4;i++){var t=s.from+(s.end-s.from)*i/4;o+='<text x="'+x(t)+'" y="'+(H-8)+'" font-size="10" fill="#6f7782" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+hm(t)+'</text>'}
+ if(num(lim))o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(lim)+'" y2="'+y(lim)+'" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="1.5"/><text x="'+(W-R)+'" y="'+(y(lim)-4)+'" font-size="10" fill="#dc2626" text-anchor="end">Giới hạn '+fmt(lim)+'</text>';
+ var d='';s.pts.forEach(function(p,j){d+=(j&&p[0]-s.pts[j-1][0]<=9e5?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)});
+ o+='<path d="'+d+'" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linejoin="round"/>';
+ s.pts.forEach(function(p,j){var alone=(!j||p[0]-s.pts[j-1][0]>9e5)&&(j===s.pts.length-1||s.pts[j+1][0]-p[0]>9e5);if(alone||j===s.pts.length-1)o+='<circle cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="3.5" fill="#0a84ff"/>'});
+ return o+'</svg>'}
+function draw(){
+ var m=$('qmsg'),t=Date.parse(data&&data.gio_do),msg=[];
+ if(!QT_URL)msg.push('Chưa dán link dữ liệu. Đang hiện số liệu mẫu.');
+ else{if(err)msg.push(err);if(t&&Date.now()-t>9e5)msg.push('Số liệu đã cũ hơn 15 phút, kiểm tra nguồn gửi file.')}
+ m.textContent=msg.join(' ');m.hidden=!msg.length;
+ $('qsub').textContent=(data&&data.tram?data.tram+'. ':'')+(t?'Giờ đo '+hm(t)+' ngày '+day(t):'Đang tải số liệu…');
+ $('qlist').hidden=!!sel;$('qdet').hidden=!sel;
+ if(!sel){$('qlist').innerHTML=P.map(function(p){var a=info(p.k);return '<button type="button" class="qcard '+a.c+'" data-k="'+p.k+'"><span>'+p.n+'<em>'+a.s+'</em></span><b>'+fmt(a.v)+'<i>'+UNIT+'</i></b><small>Giới hạn '+fmt(a.l)+'. Chạm để xem bảng và trend.</small></button>'}).join('');return}
+ var p=P.filter(function(q){return q.k===sel})[0],a=info(sel),s=series(sel),v=s.pts.map(function(q){return q[1]});
+ $('qname').textContent=p.n+': '+fmt(a.v)+' '+UNIT;
+ [].forEach.call($('qseg').children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.h===hours))});
+ $('qchart').innerHTML=v.length?chart(s,a.l)+'<div class="qstat"><div>Thấp nhất<b>'+fmt(Math.min.apply(null,v))+'</b></div><div>Trung bình<b>'+fmt(v.reduce(function(x,y){return x+y},0)/v.length)+'</b></div><div>Cao nhất<b>'+fmt(Math.max.apply(null,v))+'</b></div></div>':'<p class="qsub">Không có số liệu trong '+hours+' giờ qua.</p>';
+ $('qtable').innerHTML='<table><thead><tr><th>Thời gian</th><th>'+UNIT+'</th><th>% giới hạn</th></tr></thead><tbody>'+s.pts.slice().reverse().map(function(q){return '<tr class="'+(num(a.l)&&q[1]>a.l?'over':'')+'"><td>'+hm(q[0])+' '+day(q[0])+'</td><td>'+fmt(q[1])+'</td><td>'+(a.l>0?Math.round(q[1]/a.l*100)+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>'}
+function load(){
+ if(!QT_URL||busy||document.hidden||$('v-qtr').hidden)return;busy=true;
+ fetch(QT_URL+'?t='+Date.now()).then(function(r){return r.json()}).then(function(j){
+  if(j.error)throw new Error(j.error);data=j;err='';try{localStorage.setItem(KEY,JSON.stringify(j))}catch(e){}
+ }).catch(function(e){err='Không lấy được số liệu mới ('+e.message+').'}).then(function(){busy=false;draw()})}
+window.qtrOpen=function(){sel=null;draw();load();if(!timer)timer=setInterval(function(){if(!$('v-qtr').hidden){load();if(QT_URL)draw()}},30000)};
+$('qlist').onclick=function(e){var b=e.target.closest('.qcard');if(!b)return;sel=b.dataset.k;hours=1;draw();$('v-qtr').scrollTop=0};
+$('qback').onclick=function(){sel=null;draw()};
+$('qseg').onclick=function(e){var h=+e.target.dataset.h;if(h){hours=h;draw()}};
+document.addEventListener('visibilitychange',load);
+if(!$('v-qtr').hidden)window.qtrOpen();
+})();
+</script>
 <script type="module" src="chat.js?v=8"></script>
 </body></html>
