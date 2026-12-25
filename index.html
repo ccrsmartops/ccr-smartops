@@ -284,8 +284,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <div id="qlist"></div>
 <div id="qdet" hidden><div class="qbar"><button type="button" id="qback" aria-label="Quay lại">←</button><b id="qname"></b></div>
 <div class="qseg" id="qseg" role="group" aria-label="Khoảng thời gian"><button type="button" data-h="1">1h</button><button type="button" data-h="2">2h</button><button type="button" data-h="12">12h</button><button type="button" data-h="24">24h</button></div>
-<label class="qday">Xem ngày<input type="date" id="qngay"></label>
-<div class="qbox" id="qchart"></div><div class="qbox" id="qtable"></div></div></div></section>
+<div class="qbox" id="qchart"></div><div class="qbox" id="qtable"></div>
+<label class="qday">Xem ngày<input type="date" id="qngay"></label></div></div></section>
 </main>
 <div id="drawer" hidden><div class="ov" id="ov"></div><nav><div class="who" id="who"></div><div id="items"></div><div class="gap"></div><button class="mi" id="cp" hidden>🔑 Đổi mật khẩu</button><button class="mi" id="lo" hidden>🚪 Đăng xuất</button></nav></div>
 <div id="srch" hidden><div class="srt"><input id="srin" type="search" placeholder="Tìm trong toàn bộ ứng dụng…" autocomplete="off" enterkeyhint="search"><button class="btn sec" id="srx">Đóng</button></div><div id="srout"></div></div>
@@ -788,7 +788,7 @@ function draw(){
  if(!sel){$('qlist').innerHTML=P.map(function(p){var a=info(p.k);return '<button type="button" class="qcard '+a.c+'" data-k="'+p.k+'"><span>'+p.n+'<em>'+a.s+'</em></span><b>'+fmt(a.v)+'<i>'+UNIT+'</i></b><small>Giới hạn '+fmt(a.l)+'. Chạm để xem bảng và trend.</small></button>'}).join('');return}
  var p=P.filter(function(q){return q.k===sel})[0],a=info(sel),s=series(sel),v=s.pts.map(function(q){return q[1]}),avg=v.reduce(function(x,y){return x+y},0)/v.length;
  var dmy=ngay.split('-').reverse().join('/');$('qname').textContent=ngay?p.n+' ngày '+dmy:p.n+': '+fmt(a.v)+' '+UNIT;
- $('qngay').value=ngay;$('qngay').max=new Date(Date.now()+252e5).toISOString().slice(0,10);
+ var nay=new Date(Date.now()+252e5).toISOString().slice(0,10);$('qngay').max=nay;$('qngay').value=ngay||nay;
  [].forEach.call($('qseg').children,function(b){b.setAttribute('aria-pressed',String(!ngay&&+b.dataset.h===hours))});
  $('qchart').innerHTML=v.length?chart(s,a.l)+'<div class="qstat"><div>Thấp nhất<b>'+fmt(Math.min.apply(null,v))+'</b></div><div>Trung bình<b>'+fmt(avg)+'</b></div><div>Cao nhất<b>'+fmt(Math.max.apply(null,v))+'</b></div></div>':'<p class="qsub">Không có số liệu '+(ngay?'ngày '+dmy:'trong '+hours+' giờ qua')+'.</p>';
  var tb=$('qtable'),tk=sel+'|'+(ngay||hours),top=tb.dataset.k===tk?tb.scrollTop:0;tb.dataset.k=tk;
