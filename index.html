@@ -1068,4 +1068,42 @@ window.bcParse=parse;window.bcHome=home;if(!$('v-home').hidden)home();
 if(!$('v-bc').hidden)window.bcOpen();
 })();
 </script>
+<style id="desktop-css">
+/* ===== Laptop / máy tính (từ 1024px). Dưới mốc này giữ nguyên giao diện điện thoại ===== */
+@media screen and (min-width:1024px){
+body:not(.guest):not(.fsq){padding-left:264px}
+body:not(.guest) #menu{display:none}
+body:not(.guest):not(.fsq) #drawer,body:not(.guest):not(.fsq) #drawer[hidden]{display:flex!important;right:auto;width:264px;background:#fff!important;border-right:1px solid var(--line);z-index:22}
+body:not(.guest) #drawer .ov{display:none}
+body:not(.guest) #drawer nav{width:100%!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;animation:none!important}
+body.guest #drawer{display:none}
+body>header{padding-left:24px!important;padding-right:24px!important;min-height:60px}
+#v-home .pad{max-width:1200px;margin:0 auto!important;padding:20px 24px 32px!important}
+body:not(.guest) #v-home .pad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-content:start;align-items:start}
+body:not(.guest) #v-home .pad>#qhome{grid-area:1/1}
+body:not(.guest) #v-home .pad>h3.zh{grid-area:2/1}
+body:not(.guest) #v-home .pad>#duty{grid-area:3/1}
+body:not(.guest) #v-home .pad>#hbc{grid-area:1/2/span 3/auto}
+body:not(.guest) #v-home .pad>#zq{grid-column:1/-1;grid-row:4;margin-top:8px!important}
+.qw,#v-kho .kh-wrap{max-width:1100px}
+#qlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+#v-kho .kh-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+#v-bc .bc{max-width:1100px}
+#srch .srt,#srout{width:100%;max-width:760px;margin:0 auto;box-sizing:border-box}
+.kh-back{align-items:center}.kh-sheet{border-radius:20px}
+.btn:hover,.mi:hover,.zr:hover{filter:brightness(.96)}
+body:not(.guest) #v-home .pad{grid-template-rows:auto auto 1fr auto}
+#v-bc .bc-ch{grid-template-columns:repeat(2,minmax(0,1fr))}
+#v-bc .bc .bc-tool{margin:0 auto}#v-bc .bc>.bc-note{text-align:center}
+}
+</style>
+<script id="desktop-js">
+/* Căn giữa, giới hạn bề rộng các màn hình con khi mở trên laptop */
+(function(){
+var CSS='@media(min-width:700px){#out,main{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}.ccr{left:max(0px,calc(50% - 450px))!important;right:max(0px,calc(50% - 450px))!important}}';
+function add(f){try{if(!matchMedia('(min-width:1024px)').matches)return;var d=f.contentDocument;if(!d||!d.head)return;
+if(!d.getElementById('pc')){var s=d.createElement('style');s.id='pc';s.textContent=CSS;d.head.appendChild(s)}d.querySelectorAll('iframe').forEach(add)}catch(e){}}
+setInterval(function(){document.querySelectorAll('iframe').forEach(add)},600);
+})();
+</script>
 </body></html>
