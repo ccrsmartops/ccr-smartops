@@ -810,6 +810,10 @@ button{transition:transform .12s}button:active{transform:scale(.96)}
 #v-bc .bc-act{display:flex;gap:4px}
 #v-bc .bc-act button{height:34px;min-width:36px;padding:0 6px;font-size:12px;border-radius:10px}
 #v-bc .bc-day-mode{order:1}#v-bc .bc-date{order:2;min-width:180px}#v-bc .bc-act{order:3}
+/* tab Theo người: thanh chọn tab chiếm trọn hàng, ô ngày không bị ép */
+#v-bc .bc-tool:has(.bc-day-mode[hidden])>.bc-seg{flex-basis:100%}
+#v-bc .bc-date input{font-size:13px!important;line-height:34px;white-space:nowrap;overflow:hidden;-webkit-appearance:none;appearance:none}
+#v-bc .bc-date input::-webkit-date-and-time-value{margin:0;line-height:34px;text-align:center;white-space:nowrap}
 @media screen{#v-bc .bc-head h2{display:none}#v-bc .bc-head{margin:6px 2px}#v-bc .bc-head small{font-size:11px}}
 
 .rk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0;font-size:12.5px}
