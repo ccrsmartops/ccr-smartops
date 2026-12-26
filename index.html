@@ -263,6 +263,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .bc-tool{display:grid;gap:8px;max-width:520px}.bc-date{display:grid;grid-template-columns:48px 1fr 48px;gap:8px}.bc .bc-date input{width:100%;min-width:0;box-sizing:border-box;height:44px;text-align:center;font-weight:600;-webkit-appearance:none;appearance:none}.bc .bc-date button{font-size:22px;padding:0;height:44px}
 .bc-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card)}.bc .bc-seg button{border:0;height:38px}
 .bc-act{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bc .bc-act button{padding:8px 2px;font-size:13px}.bc-ch canvas{cursor:pointer;touch-action:manipulation;margin-top:6px}
+.bc .bc-tw{padding:0;overflow-x:auto;overflow-y:hidden}.bc .bc-tw table{margin:0;border-radius:0}.bc .bc-tw tr>*:first-child{padding-left:10px}.bc .bc-tw tr>*:last-child{padding-right:10px}.bc .bc-tw thead tr,.bc .bc-tw thead tr>*{background:var(--tt)}.bc h3.bc-sub{font-size:13.5px;margin-top:12px}
 @media print{body *{visibility:hidden}#v-bc,#v-bc *{visibility:visible}html,body,main{height:auto!important;overflow:visible!important}#v-bc{position:absolute;inset:0 0 auto;overflow:visible}.bc-noprint{display:none!important}.bc{--ink:#000;--mut:#444;--line:#999;--card:#fff;--acct:#000;color:#000;background:#fff;max-width:none;padding:0}.bc-tw{overflow:visible;border-radius:0}.bc table{font-size:10px}.bc th,.bc td{padding:3px 5px;white-space:normal}.bc h3,.bc tr{break-inside:avoid;break-after:auto}@page{size:A4 landscape;margin:10mm}}
 </style>
 </head><body>
@@ -875,12 +876,13 @@ function sum(a){var s={};a.forEach(function(x){for(var k in x)if(typeof x[k]==='
 function f(v,d){return isFinite(v)?v.toLocaleString('vi-VN',{maximumFractionDigits:d||0,minimumFractionDigits:d||0}):'–'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function vn(d){return d.split('-').reverse().join('/')}
-var SL=['SL (t)',function(s){return f(s.sl)}],HEAT=['Heat',function(s){return f(s.q/s.sl)}],
+var NSL=['NS (t/h)',function(s){return f(s.lieu/s.h,1)}],SOCA=['Số ca',function(s,a){var k={};a.forEach(function(x){k[x.d+x.ca]=1});return Object.keys(k).length}],
+ SL=['SL (t)',function(s){return f(s.sl)}],HEAT=['Heat',function(s){return f(s.q/s.sl)}],
  GIO=['Time (h)',function(s){return f(s.h,2)}],NS=['NS (t/h)',function(s){return f(s.sl/s.h,1)}];
-var STAGE=[['clinker','1. Lò nung',[SL,GIO,NS,HEAT]],['raw','2. Nghiền liệu',[SL,GIO,NS]],['coal','3. Nghiền than',[SL,GIO,NS]],['cement','4. Nghiền xi măng',[SL,GIO,NS]]];
+var STAGE=[['clinker','1. Lò nung',[SL,GIO,NSL,HEAT]],['raw','2. Nghiền liệu',[SL,GIO,NS]],['coal','3. Nghiền than',[SL,GIO,NS]],['cement','4. Nghiền xi măng',[SL,GIO,NS]]];
 /* dims: các cột nhóm [tiêu đề, hàm lấy giá trị] */
 function table(rows,dims,cols){var g={},keys=[];rows.forEach(function(x){var v=dims.map(function(d){return d[1](x)}),k=v.join('|');if(!g[k]){g[k]={v:v,a:[]};keys.push(k)}g[k].a.push(x)});keys.sort();
- function cells(a){var s=sum(a);return cols.map(function(c){return'<td>'+c[1](s)+'</td>'}).join('')}
+ function cells(a){var s=sum(a);return cols.map(function(c){return'<td>'+c[1](s,a)+'</td>'}).join('')}
  return'<div class="bc-tw"><table><thead><tr>'+dims.map(function(d){return'<th>'+d[0]+'</th>'}).join('')+cols.map(function(c){return'<td>'+c[0]+'</td>'}).join('')+'</tr></thead><tbody>'+keys.map(function(k){return'<tr>'+g[k].v.map(function(v){return'<th>'+esc(v)+'</th>'}).join('')+cells(g[k].a)+'</tr>'}).join('')+'<tr class="bc-sum"><th colspan="'+dims.length+'">Tổng/TB</th>'+cells(rows)+'</tr></tbody></table></div>'}
 /* 4 đồ thị: cột = SL theo ngày, đường = Heat (lò) hoặc NS */
 var COL=['#e8833a','#8b6fd6','#64748b','#1d8fe1'];
@@ -889,7 +891,7 @@ var sel='';
 function series(i){var k=STAGE[i][0],D=days();
  var has=function(d){return['clinker','raw','coal','cement'].some(function(n){return DATA[n].some(function(x){return x.d===d})})};
  while(D.length>1&&!has(D[0]))D.shift(); /* bỏ các ngày đầu chưa có số liệu */
- return D.map(function(d){var s=sum(DATA[k].filter(function(x){return x.d===d}));return{d:d,sl:s.sl||0,ns:s.h?s.sl/s.h:null,k:i?(s.h?s.sl/s.h:null):(s.sl?s.q/s.sl:null)}})}
+ return D.map(function(d){var s=sum(DATA[k].filter(function(x){return x.d===d}));return{d:d,sl:s.sl||0,ns:s.h?(i?s.sl:s.lieu)/s.h:null,k:i?(s.h?s.sl/s.h:null):(s.sl?s.q/s.sl:null)}})}
 function draw(cv,i){var v=series(i),W=340,H=252,g=cv.getContext('2d'),N=v.length,step=(W-8)/N,few=N<=7;cv.width=W*3;cv.height=H*3;g.scale(3,3);
  var at=v.length-1;v.forEach(function(p,n){if(p.d===sel)at=n});var c=v[at],dec=i?1:0,unit=i?'t/h':'kcal/kg',grey='#7b8595';
  function text(t,x,y,al,col,size,b){g.textAlign=al;g.fillStyle=col||grey;g.font=(b?'bold ':'')+(size||11)+'px sans-serif';g.fillText(t,x,y)}
@@ -946,7 +948,9 @@ function render(){
  STAGE.forEach(function(t){var r=DATA[t[0]].filter(function(x){return x.d>=a&&x.d<=to});h+='<h3 class="bc-st">'+t[1]+'</h3>';
   if(!r.length){h+='<p class="bc-note">Chưa có số liệu.</p>';return}
   var xm=t[0]==='cement';
-  h+=table(r,month?(xm?[MAC]:[VH]):(xm?[CA,VH,MAC]:[CA,VH]),t[2])});
+  h+=table(r,month?(xm?[MAC]:[VH]):(xm?[CA,VH,MAC]:[CA,VH]),t[2]);
+  if(!month||xm){var mr=DATA[t[0]].filter(function(x){return x.d>=to.slice(0,8)+'01'&&x.d<=to});
+   h+='<h3 class="bc-st bc-sub">'+t[1].slice(3)+' theo người vận hành, lũy kế tháng '+to.slice(5,7)+'</h3>'+table(mr,[VH],[SOCA].concat(t[2]))}});
  $('bc-body').innerHTML=h;[].forEach.call($('bc-body').querySelectorAll('.bc-ch canvas'),draw)}
 function use(obj){var d={},last='';UPD='';['clinker','cement','raw','coal'].forEach(function(k){d[k]=obj[k]?parse(obj[k],k):[];d[k].forEach(function(x){if(x.d>last)last=x.d});if(obj[k]&&obj[k].updated_at>UPD)UPD=obj[k].updated_at});
  if(!last){msg('Không đọc được số liệu. Kiểm tra lại 4 file.');return}
