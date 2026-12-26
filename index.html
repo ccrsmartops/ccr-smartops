@@ -275,7 +275,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <section class="view" id="v-home">
 <div class="pad"><h2 class="big"><span>Số hoá vận hành</span><span class="r">Nâng cao hiệu quả</span></h2>
 <button class="duty" id="duty" type="button" aria-live="polite"></button>
-<div class="bc hbc" id="hbc" hidden><div class="hbc-tabs" id="hbc-tabs"><button type="button" data-i="0">Lò nung</button><button type="button" data-i="1">Nghiền liệu</button><button type="button" data-i="3">Nghiền xi</button><button type="button" data-i="2">Nghiền than</button></div>
+<div class="bc hbc" id="hbc" hidden><h3 class="zh">Báo cáo sản xuất</h3><div class="hbc-tabs" id="hbc-tabs"><button type="button" data-i="0">Lò nung</button><button type="button" data-i="1">Nghiền liệu</button><button type="button" data-i="3">Nghiền xi</button><button type="button" data-i="2">Nghiền than</button></div>
 <div class="bc-ch"><figure><canvas id="hbc-cv" role="img" aria-label="Biểu đồ vận hành 14 ngày"></canvas></figure></div><p class="bc-note" id="hbc-msg" role="status" hidden></p></div>
 <iframe id="f-home" name="home" title="Hệ số bột liệu và tỷ lệ đầu vào máy nghiền" hidden></iframe>
 <button class="btn sec" type="button" id="qclock" style="width:100%;margin:16px 0 24px">Đăng nhập</button>
@@ -708,7 +708,7 @@ var KI={home:0,cl:1,qt:2,ls:3,kho:4,qtr:5},C=['#0a84ff','#12a879','#f08a24','#7b
 var svg=function(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>'};
 var $=function(i){return document.getElementById(i)},h=$('v-home'),items=$('items');
 var pad=h.querySelector('.pad'),l=document.createElement('div');l.id='zl';
-var q=document.createElement('div');q.id='zq';q.innerHTML='<h3 class="zh">Chất lượng</h3>';q.append($('f-home'),$('qclock'));
+var q=document.createElement('div');q.id='zq';q.innerHTML='<h3 class="zh">Quản lý chất lượng</h3>';q.append($('f-home'),$('qclock'));
 var zm=document.createElement('section'),head=document.createElement('h3');head.className='zh';head.textContent='Chức năng';
 pad.append(q);var dh=document.createElement('h3');dh.className='zh';dh.textContent='Ca đang trực';pad.insertBefore(dh,$('duty'));
 setInterval(function(){var f=$('f-home');try{var b=f.contentDocument.body;if(!f.hidden&&b.offsetHeight>100){var x=Math.ceil(b.getBoundingClientRect().bottom)+12+'px';if(f.style.height!==x)f.style.height=x}}catch(e){}},600);
