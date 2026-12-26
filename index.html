@@ -312,10 +312,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <label class="qday">Xem ngày<input type="date" id="qngay"></label></div></div></section>
 <section class="view" id="v-bc" hidden><div class="bc">
 <div class="bc-tool bc-noprint">
-<div class="bc-seg"><button type="button" id="bc-sum">Tổng hợp</button><button type="button" id="bc-op">Theo người vận hành</button></div>
+<div class="bc-seg"><button type="button" id="bc-sum">Tổng hợp</button><button type="button" id="bc-op">Theo người</button></div>
 <div class="bc-date"><button type="button" id="bc-prev" aria-label="Ngày trước">‹</button><input type="date" id="bc-to" aria-label="Ngày báo cáo"><button type="button" id="bc-next" aria-label="Ngày sau">›</button></div>
-<div class="bc-seg bc-day-mode"><button type="button" id="bc-day">Ngày</button><button type="button" id="bc-month">Lũy kế tháng</button></div>
-<div class="bc-act"><button type="button" id="bc-reload">Tải lại</button><button type="button" id="bc-pdf">In / PDF</button><button type="button" id="bc-csv">Excel (CSV)</button></div></div>
+<div class="bc-seg bc-day-mode"><button type="button" id="bc-day">Ngày</button><button type="button" id="bc-month">Lũy kế</button></div>
+<div class="bc-act"><button type="button" id="bc-reload" aria-label="Tải lại">⟳</button><button type="button" id="bc-pdf" aria-label="In hoặc lưu PDF">PDF</button><button type="button" id="bc-csv" aria-label="Xuất Excel (CSV)">CSV</button></div></div>
 <p class="bc-note" id="bc-msg" role="status" hidden></p><div id="bc-body"></div></div></section>
 </main>
 <div id="drawer" hidden><div class="ov" id="ov"></div><nav><div class="who" id="who"></div><div id="items"></div><div class="gap"></div><button class="mi" id="cp" hidden>🔑 Đổi mật khẩu</button><button class="mi" id="lo" hidden>🚪 Đăng xuất</button></nav></div>
@@ -797,6 +797,20 @@ button{transition:transform .12s}button:active{transform:scale(.96)}
 #qrow .qdot.over i{animation:qpulse 1.6s ease-in-out infinite}
 #qlist .qcard.over{animation:qpulse 1.6s ease-in-out infinite}
 }
+
+/* thanh công cụ báo cáo: gọn 2 hàng */
+#v-bc .bc{padding-top:8px}
+#v-bc .bc-tool{display:flex;flex-wrap:wrap;gap:6px;max-width:520px}
+#v-bc .bc-seg{flex:1 1 45%;padding:2px;border-radius:10px}
+#v-bc .bc-seg[hidden]{display:none}
+#v-bc .bc-seg button{height:30px;padding:0 2px;font-size:12.5px;border-radius:8px;white-space:nowrap}
+#v-bc .bc-date{flex:1 1 0;min-width:0;display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}
+#v-bc .bc-date button{height:34px;padding:0;font-size:18px;border-radius:10px}
+#v-bc .bc-date input{height:34px;padding:0;font-size:13px;border-radius:10px}
+#v-bc .bc-act{display:flex;gap:4px}
+#v-bc .bc-act button{height:34px;min-width:36px;padding:0 6px;font-size:12px;border-radius:10px}
+#v-bc .bc-day-mode{order:1}#v-bc .bc-date{order:2;min-width:180px}#v-bc .bc-act{order:3}
+@media screen{#v-bc .bc-head h2{display:none}#v-bc .bc-head{margin:6px 2px}#v-bc .bc-head small{font-size:11px}}
 </style>
 <script id="qtr-js">
 (function(){
@@ -957,14 +971,14 @@ function draw0(cv,i,A){var home=cv.id==='hbc-cv',v=series(i,home),W=340,X2=i?0:8
  text('Sản lượng (tấn/ngày)',4,54,'left');
  var m=Math.max.apply(null,v.map(function(p){return p.sl}))||1;
  v.forEach(function(p,n){var h=p.sl/m*60*A;g.globalAlpha=n===at?1:.5;g.fillStyle=COL[i];g.fillRect(4+n*step+1,134-h,Math.max(step-3,1),h);g.globalAlpha=1;if(few&&p.sl)text(f(p.sl),X(n),130-h,'center',grey,10)});
- text(i?'Năng suất (t/h), cao là tốt':'Heat (kcal/kg), thấp là tốt',4,153,'left');
+ text(i?'Năng suất (t/h)':'Heat (kcal/kg)',4,153,'left');
  function trend(key,dy,d){var ks=v.map(function(p){return p[key]}).filter(function(k){return k!==null}),lo=ks.length?Math.min.apply(null,ks):0,hi=ks.length?Math.max.apply(null,ks):1,r=hi-lo||1,pts=[],on=false;
  g.save();g.beginPath();g.rect(0,0,A<1?W*A:W,H);g.clip();g.strokeStyle=COL[i];g.lineWidth=2;g.beginPath();
  v.forEach(function(p,n){var q=p[key];if(q===null){on=false;return}var y=218+dy-(q-lo)/r*42;pts.push([X(n),y,q,n]);on?g.lineTo(X(n),y):g.moveTo(X(n),y);on=true});g.stroke();
  pts.forEach(function(p){g.fillStyle=COL[i];g.beginPath();g.arc(p[0],p[1],p[3]===at?4.5:2.5,0,7);g.fill();if(few)text(f(p[2],d),p[0],p[1]-7,'center',grey,10)});
  pts.forEach(function(p,j){var q=pts[j+1];if(!q||q[3]!==p[3]+1)return;var gr=g.createLinearGradient(0,176+dy,0,228+dy);gr.addColorStop(0,COL[i]);gr.addColorStop(1,'rgba(255,255,255,0)');g.globalAlpha=.18;g.fillStyle=gr;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.lineTo(q[0],228+dy);g.lineTo(p[0],228+dy);g.fill();g.globalAlpha=1});g.restore()}
  trend('k',0,dec);
- if(!i){text('Năng suất (t/h), cao là tốt',4,153+X2,'left');trend('ns',X2,1)} /* lò nung: thêm trend năng suất */
+ if(!i){text('Năng suất (t/h)',4,153+X2,'left');trend('ns',X2,1)} /* lò nung: thêm trend năng suất */
  var every=Math.ceil(N/7);v.forEach(function(p,n){if((N-1-n)%every===0)text(vn(p.d).slice(0,few?5:2),X(n),247+X2,'center',n===at?COL[i]:grey,10,n===at)});
  cv.onclick=function(e){var b=cv.getBoundingClientRect(),n=Math.floor(((e.clientX-b.left)/b.width*W-4)/step);var d=v[Math.max(0,Math.min(N-1,n))].d;if(home){hsel=d;draw(cv,i);return}sel=d;
   [].forEach.call($('bc-body').querySelectorAll('.bc-ch canvas'),draw)}}
@@ -1005,7 +1019,7 @@ function render(){
  var a=month?to.slice(0,8)+'01':to,CA=['Ca',function(x){return x.ca}],VH=['Người VH',function(x){return x.op}],MAC=['Loại XM',function(x){return x.mac}];
  var op=page==='op',m1=to.slice(0,8)+'01',NG=['Ngày',function(x){return vn(x.d).slice(0,5)}],ky=to.slice(5,7)+'/'+to.slice(0,4);
  var h='<div class="bc-head"><h2>'+(op?'THỐNG KÊ THEO NGƯỜI VẬN HÀNH THÁNG '+ky:'BÁO CÁO SẢN XUẤT '+(month?'LŨY KẾ THÁNG '+ky:'NGÀY '+vn(to)))+'</h2><small>'+(op||month?'Từ '+vn(m1)+' đến '+vn(to)+'. ':'')+'Dữ liệu cập nhật '+esc(UPD)+'</small></div>';
- if(!op)h+='<h3>Đồ thị vận hành '+(month?'trong tháng':'14 ngày gần nhất')+'</h3><small class="bc-note bc-noprint">Chạm vào một ngày để xem thông số của cả 4 công đoạn.</small><div class="bc-ch">'+STAGE.map(function(t){return'<figure><figcaption>'+t[1]+'</figcaption><canvas role="img" aria-label="Sản lượng và chỉ số '+t[1]+'"></canvas></figure>'}).join('')+'</div>';
+ if(!op)h+='<div class="bc-ch">'+STAGE.map(function(t){return'<figure><figcaption>'+t[1]+'</figcaption><canvas role="img" aria-label="Sản lượng và chỉ số '+t[1]+'"></canvas></figure>'}).join('')+'</div>';
  STAGE.forEach(function(t){var r=DATA[t[0]].filter(function(x){return x.d>=(op?m1:a)&&x.d<=to});h+='<h3 class="bc-st">'+t[1]+'</h3>';
   if(!r.length){h+='<p class="bc-note">Chưa có số liệu.</p>';return}
   var xm=t[0]==='cement';
