@@ -878,7 +878,7 @@ function parse(j,stage){var out=[];
    if((x.sl>0||x.h>0)&&!(j.updated_at&&d>j.updated_at.slice(0,10)))out.push(x)})});
  return out}
 function sum(a){var s={};a.forEach(function(x){for(var k in x)if(typeof x[k]==='number')s[k]=(s[k]||0)+x[k]});return s}
-function f(v,d){return isFinite(v)?v.toLocaleString('vi-VN',{maximumFractionDigits:d||0,minimumFractionDigits:d||0}):'–'}
+function f(v,d){return v!=null&&isFinite(v)?v.toLocaleString('vi-VN',{maximumFractionDigits:d||0,minimumFractionDigits:d||0}):'–'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function vn(d){return d.split('-').reverse().join('/')}
 var NSL=['NS (t/h)',function(s){return f(s.lieu/s.h,1)}],SOCA=['Số ca',function(s,a){var k={};a.forEach(function(x){k[x.d+x.ca]=1});return Object.keys(k).length}],
