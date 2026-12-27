@@ -116,7 +116,9 @@ async function push() {
     M.onMessage(messaging, p => { load(); window.ccrCanhBaoMoi?.(p.notification); });
     M.onRegistered(messaging, async id => {
       fid = id; localStorage.setItem("chat_fid", id);
-      await api({ action: "on", fid: id });
+      const tb = t => { const el = document.getElementById("cb-tb"); if (el) el.textContent = t; };
+      try { await api({ action: "on", fid: id }); tb("Máy này đã đăng ký nhận thông báo"); }
+      catch (e) { tb("Chưa đăng ký được máy này: " + e.message); }
     });
   }
   await M.register(messaging, { vapidKey: self.VAPID_KEY, serviceWorkerRegistration: reg });
@@ -241,20 +243,27 @@ document.body.insertAdjacentHTML("beforeend", `
 @media (max-width:480px){body>header{padding-left:10px!important;padding-right:10px!important;gap:2px!important}
 body>header .logo{font-size:16px;gap:6px}body>header .ib{width:36px}body>header #ubtn{padding:8px 11px}}
 #cb-so{position:absolute;top:2px;right:1px;min-width:17px;height:17px;border-radius:9px;background:#e5252a;font:bold 11px/17px system-ui;padding:0 3px;box-sizing:border-box}
-#cb-trang{touch-action:pan-y;overscroll-behavior:contain;position:fixed;inset:0;z-index:9997;display:flex;flex-direction:column;background:#e9edf2;color:#141415}
+#cb-trang{touch-action:pan-y;overscroll-behavior:contain;position:fixed;inset:0;z-index:9997;display:flex;flex-direction:column;background:var(--bg,#f2f4f5);color:var(--ink,#141415);font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
 #cb-nut[hidden],#cb-so[hidden],#cb-trang[hidden],#cb-bat[hidden],#cb-toast[hidden]{display:none}
-#cb-trang .h{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#d93025;color:#fff}
-#cb-trang .h b{flex:1;font-size:18px}
-#cb-trang .h button{min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:#fff;font-size:22px}
-#cb-bat{margin:10px;padding:12px;border:0;border-radius:12px;background:#0068ff;color:#fff;font-size:16px}
-#cb-tt{text-align:center;font-size:13px;color:#555;padding:6px}
-#cb-ds{flex:1;overflow:auto;padding:0 10px calc(16px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
-#cb-ds article{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-#cb-ds b{display:block}#cb-ds small{display:block;margin-top:4px;color:#6f7782;font-size:12px}
+#cb-trang .h{display:flex;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bar,#f8f8f9);border-bottom:1px solid var(--line,#dee1e5)}
+#cb-trang .h b{flex:1;font-size:17px;font-weight:600}
+#cb-trang .h button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--ink,#141415)}
+#cb-trang .h button:active{background:var(--card2,#f2f4f5)}
+#cb-bat{margin:12px 16px 0;padding:12px;border:1px solid var(--line,#dee1e5);border-radius:12px;background:var(--card,#f8f8f9);color:var(--acct,#116acf);font-size:15px;font-weight:600}
+#cb-tb,#cb-tt{text-align:center;font-size:13px;color:var(--mut,#6f7782);padding:6px 16px 0}
+#cb-ds{flex:1;overflow:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
+#cb-ds h4{margin:16px 2px 8px;font-size:13px;font-weight:600;color:var(--mut,#6f7782)}
+#cb-ds article{display:flex;gap:12px;background:var(--card,#f8f8f9);border:1px solid var(--line,#dee1e5);border-radius:16px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+#cb-ds i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card2,#f2f4f5);color:var(--acct,#116acf)}
+#cb-ds .vuot i{background:#e5252a18;color:#d93025}
+#cb-ds div{flex:1;min-width:0;white-space:pre-wrap}
+#cb-ds b{display:block;font-size:15px;font-weight:600}
+#cb-ds p{margin:2px 0 0;font-size:15px}
+#cb-ds small{display:block;margin-top:4px;color:var(--mut,#6f7782);font-size:13px}
 #cb-toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:10000;padding:12px;border-radius:12px;background:#111;color:#fff;white-space:pre-wrap}
 </style>
-<div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">←</button><b>Cảnh báo</b><button id="cb-tai" aria-label="Tải lại">⟳</button></div>
-<button id="cb-bat" hidden>Bật thông báo trên máy này</button><div id="cb-tt" role="status"></div><div id="cb-ds"></div></div>
+<div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Cảnh báo</b><button id="cb-tai" aria-label="Tải lại">${svg("M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5")}</button></div>
+<button id="cb-bat" hidden>Bật thông báo trên máy này</button><div id="cb-tb" role="status"></div><div id="cb-tt" role="status"></div><div id="cb-ds"></div></div>
 <div id="cb-toast" role="alert" hidden></div>`);
 // nút chuông trên thanh đầu trang, cùng kiểu nút tìm kiếm
 $("sbtn").insertAdjacentHTML("beforebegin", `<button class="ib" id="cb-nut" type="button" aria-label="Cảnh báo" hidden>${svg("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4").replace('width="24" height="24"', 'width="22" height="22"')}<span id="cb-so" hidden></span></button>`);
@@ -267,11 +276,25 @@ function cbVe() {
   if (!$("cb-trang").hidden && cbDs.length) localStorage.setItem("cb_read", cbDs[0].time);
   const n = cbDs.filter(x => x.time > cbDoc()).length;
   $("cb-so").hidden = !n; $("cb-so").textContent = n > 9 ? "9+" : n;
-  $("cb-ds").replaceChildren(...cbDs.map(x => {
-    const a = document.createElement("article"), t = document.createElement("b"), g = document.createElement("small");
-    t.textContent = x.title; g.textContent = new Date(x.time).toLocaleString("vi-VN");
-    a.append(t, x.body, g); return a;
-  }));
+  const ds = [];
+  let ngay = "";
+  for (const x of cbDs) {
+    const d = new Date(x.time), n = d.toLocaleDateString("vi-VN");
+    if (n !== ngay) {
+      const h = document.createElement("h4");
+      h.textContent = n === new Date().toLocaleDateString("vi-VN") ? "Hôm nay" : n;
+      ds.push(h); ngay = n;
+    }
+    const a = document.createElement("article"), i = document.createElement("i"), box = document.createElement("div");
+    const t = document.createElement("b"), p = document.createElement("p"), g = document.createElement("small");
+    if (x.title.includes("VƯỢT")) a.className = "vuot";
+    i.innerHTML = svg(x.title.includes("Thử") ? "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" : "M12 3l10 18H2zM12 10v5M12 18v.5");
+    t.textContent = x.title.replace(/^[^\p{L}\p{N}]+/u, "");
+    p.textContent = x.body;
+    g.textContent = d.toLocaleTimeString("vi-VN");
+    box.append(t, p, g); a.append(i, box); ds.push(a);
+  }
+  $("cb-ds").replaceChildren(...ds);
 }
 async function cbTai() {
   try {
@@ -283,7 +306,7 @@ async function cbBat() {
   try {
     if (!window.Notification) throw new Error("Trên iPhone hãy thêm app vào màn hình chính trước");
     if (await Notification.requestPermission() !== "granted") throw new Error("Bạn chưa cho phép thông báo");
-    await push(); $("cb-bat").hidden = true; $("cb-tt").textContent = "Đã bật thông báo";
+    await push(); $("cb-bat").hidden = true;
   } catch (e) { $("cb-tt").textContent = e.message; }
 }
 window.ccrCanhBaoMoi = n => {
@@ -292,7 +315,7 @@ window.ccrCanhBaoMoi = n => {
   setTimeout(() => $("cb-toast").hidden = true, 8000); cbTai();
 };
 $("cb-toast").onclick = () => $("cb-toast").hidden = true;
-$("cb-nut").onclick = () => { $("cb-trang").hidden = false; $("cb-bat").hidden = window.Notification?.permission === "granted"; cbVe(); cbTai(); };
+$("cb-nut").onclick = () => { $("cb-trang").hidden = false; $("cb-bat").hidden = false; $("cb-bat").textContent = window.Notification?.permission === "granted" ? "Đăng ký lại thông báo cho máy này" : "Bật thông báo trên máy này"; cbVe(); cbTai(); };
 $("cb-dong").onclick = () => $("cb-trang").hidden = true;
 $("cb-tai").onclick = cbTai;
 $("cb-bat").onclick = cbBat;
