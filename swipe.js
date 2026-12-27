@@ -8,6 +8,7 @@
   const lichSu = [], goc = window.show;
   let dangLui = false, mucHienTai = document.querySelector("main > .view:not([hidden])")?.id.slice(2) || "home";
   window.show = function (k) {
+    if (dang && !dang.dangXong) huy();
     // trả lại hiệu ứng mở trang cho các mục đang ẩn
     document.querySelectorAll("main > .view[hidden]").forEach(v => v.style.animation = "");
     goc(k);
@@ -140,48 +141,66 @@
     if (c.mo) { c.mo.style.animation = "none"; c.mo.style.transition = `opacity ${t}`; c.mo.style.opacity = 1 - p; }
   }
 
+  // trả màn hình về bình thường (chỉ chạy một lần cho mỗi cử chỉ)
+  function don(c, lui) {
+    if (c.daDon) return;
+    c.daDon = true;
+    c.keo.style.cssText = c.cu;
+    // không chạy lại hiệu ứng mở trang
+    if (c.keo.tagName === "IFRAME" || c.keo.classList.contains("view")) c.keo.style.animation = "none";
+    if (c.truoc) {
+      c.truoc.style.cssText = c.cuDuoi;
+      c.truoc.style.animation = "none";
+      if (!lui && c.truoc.id.slice(2) !== mucHienTai) c.truoc.hidden = true;
+    }
+    if (c.tam) c.tam.remove();
+    if (c.toi) c.toi.remove();
+    if (c.mo) c.mo.style.cssText = "";
+    if (dang === c) dang = null;
+  }
+
   function ketThuc(c, lui) {
+    c.dangXong = true;
     ve(c, lui ? 1 : 0, true);
     setTimeout(() => {
-      if (lui) c.lam();
+      try { if (lui) c.lam(); }
       // chờ trang con vẽ xong rồi mới dọn, tránh chớp hình
-      setTimeout(() => {
-        const laTrang = c.keo.tagName === "IFRAME" || c.keo.classList.contains("view");
-        c.keo.style.cssText = c.cu;
-        if (laTrang) c.keo.style.animation = "none"; // không chạy lại hiệu ứng mở trang
-        if (c.truoc) {
-          c.truoc.style.cssText = c.cuDuoi;
-          c.truoc.style.animation = "none";
-          if (!lui) c.truoc.hidden = true;
-        }
-        if (c.tam) c.tam.remove();
-        if (c.toi) c.toi.remove();
-        if (c.mo) c.mo.style.cssText = "";
-        dang = null;
-      }, lui && c.tam ? 90 : 0);
+      finally { setTimeout(() => don(c, lui), lui && c.tam ? 90 : 0); }
     }, MS);
   }
+
+  let huyCuChi = null; // hủy cử chỉ đang kéo dở
+  const huy = () => { if (huyCuChi) huyCuChi(); };
+  document.addEventListener("visibilitychange", huy);
+  addEventListener("pagehide", huy);
 
   // gắn cử chỉ vào trang chính và mọi khung con
   function gan(doc, lechTrai) {
     if (!doc.ccrVuot) {
       doc.ccrVuot = true;
-      let p = null;
-      doc.addEventListener("touchstart", e => {
-        const t = e.touches[0], x = t.clientX + lechTrai();
-        p = !dang && e.touches.length === 1 && x < 35 ? { x: t.screenX, y: t.screenY, truocX: t.screenX, luc: e.timeStamp, v: 0, c: null } : null;
-        // chặn cử chỉ lùi của Safari để không lùi 2 lần
-        if (p && x < 20 && e.cancelable && !e.target.closest("button,a,input,select,textarea,label")) e.preventDefault();
-      }, { capture: true, passive: false });
+      let p = null, nguon = null;
 
-      doc.addEventListener("touchmove", e => {
+      // nghe ngay trên phần tử được chạm: nếu trang vẽ lại và xóa nó,
+      // sự kiện thả tay vẫn về đúng chỗ
+      const go = () => {
+        if (!nguon) return;
+        nguon.removeEventListener("touchmove", keo);
+        nguon.removeEventListener("touchend", tha);
+        nguon.removeEventListener("touchcancel", tha);
+        nguon = null;
+      };
+
+      const keo = e => {
         if (!p) return;
+        if (e.touches.length > 1) return huy(); // thêm ngón thứ hai thì bỏ
         const t = e.touches[0], dx = t.screenX - p.x, dy = Math.abs(t.screenY - p.y);
         if (!p.c) {
           if (dy > 10 && dy > dx) return void (p = null); // đang cuộn dọc
           if (dx < 8) return;
-          p.c = dang = batDau();
-          if (!p.c) return void (p = null);
+          const c = batDau();
+          if (!c) return void (p = null);
+          p.c = dang = c;
+          huyCuChi = () => { huyCuChi = null; p = null; go(); don(c, false); };
         }
         if (e.cancelable) e.preventDefault();
         e.stopPropagation();
@@ -189,20 +208,34 @@
         p.truocX = t.screenX; p.luc = e.timeStamp;
         p.p = Math.min(1, Math.max(0, dx / p.c.rong));
         ve(p.c, p.p, false);
-      }, { capture: true, passive: false });
+      };
 
       const tha = e => {
+        go();
         if (!p) return;
         const q = p; p = null;
         if (!q.c) return;
+        huyCuChi = null;
         if (e.cancelable) e.preventDefault();
         e.stopPropagation();
         const nhanh = e.timeStamp - q.luc < 100;
         const lui = e.type === "touchend" && ((q.p > .4 && !(nhanh && q.v < -.3)) || (nhanh && q.v > .4));
         ketThuc(q.c, lui);
       };
-      doc.addEventListener("touchend", tha, { capture: true, passive: false });
-      doc.addEventListener("touchcancel", tha, { capture: true, passive: false });
+
+      doc.addEventListener("touchstart", e => {
+        huy(); // cử chỉ trước bị mất sự kiện thả tay thì dọn ngay
+        const t = e.touches[0], x = t.clientX + lechTrai();
+        p = !dang && e.touches.length === 1 && x < 35 ? { x: t.screenX, y: t.screenY, truocX: t.screenX, luc: e.timeStamp, v: 0, c: null } : null;
+        if (!p) return;
+        // chặn cử chỉ lùi của Safari để không lùi 2 lần
+        if (x < 20 && e.cancelable && !e.target.closest("button,a,input,select,textarea,label")) e.preventDefault();
+        go();
+        nguon = e.target;
+        nguon.addEventListener("touchmove", keo, { passive: false });
+        nguon.addEventListener("touchend", tha, { passive: false });
+        nguon.addEventListener("touchcancel", tha, { passive: false });
+      }, { capture: true, passive: false });
     }
     doc.querySelectorAll("iframe:not(.ccr-duoi)").forEach(f => {
       try {
