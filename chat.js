@@ -247,10 +247,10 @@ body>header .logo{font-size:16px;gap:6px}body>header .ib{width:36px}body>header 
 #cb-so{position:absolute;top:2px;right:1px;min-width:17px;height:17px;border-radius:9px;background:#e5252a;font:bold 11px/17px system-ui;padding:0 3px;box-sizing:border-box}
 #cb-trang{touch-action:pan-y;overscroll-behavior:contain;position:fixed;inset:0;z-index:9997;display:flex;flex-direction:column;background:var(--bg,#f2f4f5);color:var(--ink,#141415);font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
 #cb-nut[hidden],#cb-so[hidden],#cb-trang[hidden],#cb-bat[hidden],#cb-toast[hidden]{display:none}
-#cb-trang .h{display:flex;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bar,#f8f8f9);border-bottom:1px solid var(--line,#dee1e5)}
+#cb-trang .h{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#0a84ff;color:#fff}
 #cb-trang .h b{flex:1;font-size:17px;font-weight:600}
-#cb-trang .h button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--ink,#141415)}
-#cb-trang .h button:active{background:var(--card2,#f2f4f5)}
+#cb-trang .h button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;background:none;color:#fff}
+#cb-trang .h button:active{background:#ffffff30}
 #cb-bat{margin:12px 16px 0;padding:12px;border:1px solid var(--line,#dee1e5);border-radius:12px;background:var(--card,#f8f8f9);color:var(--acct,#116acf);font-size:15px;font-weight:600}
 #cb-tb,#cb-tt{text-align:center;font-size:13px;color:var(--mut,#6f7782);padding:6px 16px 0}
 #cb-ds{flex:1;overflow:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
@@ -267,7 +267,7 @@ body>header .logo{font-size:16px;gap:6px}body>header .ib{width:36px}body>header 
 #cb-ds .vuot p{color:var(--ink,#141415)}
 #cb-toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:10000;padding:12px;border-radius:12px;background:#111;color:#fff;white-space:pre-wrap}
 </style>
-<div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Cảnh báo</b><button id="cb-xoa" aria-label="Xoá thông báo">${svg("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5")}</button><button id="cb-tai" aria-label="Tải lại">${svg("M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5")}</button></div>
+<div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Thông báo hoạt động</b><button id="cb-xoa" aria-label="Xoá thông báo">${svg("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5")}</button><button id="cb-tai" aria-label="Tải lại">${svg("M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5")}</button></div>
 <button id="cb-bat" hidden>Bật thông báo trên máy này</button><div id="cb-tb" role="status"></div><div id="cb-tt" role="status"></div><div id="cb-ds"></div></div>
 <div id="cb-toast" role="alert" hidden></div>`);
 // nút chuông trên thanh đầu trang, cùng kiểu nút tìm kiếm
