@@ -262,7 +262,7 @@ body>header .logo{font-size:16px;gap:6px}body>header .ib{width:36px}body>header 
 #cb-ds small{display:block;margin-top:4px;color:var(--mut,#6f7782);font-size:13px}
 #cb-toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:10000;padding:12px;border-radius:12px;background:#111;color:#fff;white-space:pre-wrap}
 </style>
-<div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Cảnh báo</b><button id="cb-tai" aria-label="Tải lại">${svg("M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5")}</button></div>
+<div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Cảnh báo</b><button id="cb-xoa" aria-label="Xoá thông báo">${svg("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5")}</button><button id="cb-tai" aria-label="Tải lại">${svg("M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5")}</button></div>
 <button id="cb-bat" hidden>Bật thông báo trên máy này</button><div id="cb-tb" role="status"></div><div id="cb-tt" role="status"></div><div id="cb-ds"></div></div>
 <div id="cb-toast" role="alert" hidden></div>`);
 // nút chuông trên thanh đầu trang, cùng kiểu nút tìm kiếm
@@ -271,6 +271,7 @@ $("sbtn").insertAdjacentHTML("beforebegin", `<button class="ib" id="cb-nut" type
 for (const ev of ["gesturestart", "gesturechange", "touchmove", "dblclick"])
   $("cb-trang").addEventListener(ev, e => { if (ev !== "touchmove" || e.touches.length > 1) e.preventDefault(); }, { passive: false });
 let cbDs = [], cbAi = "", cbNhip = 0;
+const cbXoa = () => Number(localStorage.getItem("cb_clear")) || 0;
 const cbDoc = () => Number(localStorage.getItem("cb_read")) || 0;
 function cbVe() {
   if (!$("cb-trang").hidden && cbDs.length) localStorage.setItem("cb_read", cbDs[0].time);
@@ -298,7 +299,7 @@ function cbVe() {
 }
 async function cbTai() {
   try {
-    cbDs = (await api({ action: "canhbao" })).items; cbVe();
+    cbDs = (await api({ action: "canhbao" })).items.filter(x => x.time > cbXoa()); cbVe();
     $("cb-tt").textContent = cbDs.length ? "" : "Chưa có cảnh báo nào.";
   } catch (e) { $("cb-tt").textContent = "Không tải được: " + e.message; }
 }
@@ -318,6 +319,11 @@ $("cb-toast").onclick = () => $("cb-toast").hidden = true;
 $("cb-nut").onclick = () => { $("cb-trang").hidden = false; $("cb-bat").hidden = false; $("cb-bat").textContent = window.Notification?.permission === "granted" ? "Đăng ký lại thông báo cho máy này" : "Bật thông báo trên máy này"; cbVe(); cbTai(); };
 $("cb-dong").onclick = () => $("cb-trang").hidden = true;
 $("cb-tai").onclick = cbTai;
+$("cb-xoa").onclick = () => {
+  if (!cbDs.length || !confirm("Xoá tất cả thông báo trên máy này?")) return;
+  localStorage.setItem("cb_clear", cbDs[0].time);
+  cbDs = []; cbVe(); $("cb-tt").textContent = "Chưa có cảnh báo nào.";
+};
 $("cb-bat").onclick = cbBat;
 // chạm lần đầu sau khi đăng nhập thì tự hỏi quyền thông báo
 addEventListener("click", function hoi() {
