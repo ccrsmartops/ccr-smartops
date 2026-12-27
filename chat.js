@@ -236,9 +236,12 @@ $("ccrchat-cb").addEventListener("click", fit);
 // ===== TRANG CẢNH BÁO =====
 document.body.insertAdjacentHTML("beforeend", `
 <style>
-#cb-nut{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9996;border:0;border-radius:28px;padding:14px 18px;background:#d93025;color:#fff;font-size:16px;box-shadow:0 4px 14px #d9302555}
-#cb-so{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#111;font:bold 13px/22px system-ui;padding:0 4px;box-sizing:border-box}
-#cb-trang{position:fixed;inset:0;z-index:9997;display:flex;flex-direction:column;background:#e9edf2;color:#141415}
+#cb-nut{position:relative}
+/* thêm chuông nên thu hẹp lề để tên app không bị cắt */
+@media (max-width:480px){body>header{padding-left:10px!important;padding-right:10px!important;gap:2px!important}
+body>header .logo{font-size:16px;gap:6px}body>header .ib{width:36px}body>header #ubtn{padding:8px 11px}}
+#cb-so{position:absolute;top:2px;right:1px;min-width:17px;height:17px;border-radius:9px;background:#e5252a;font:bold 11px/17px system-ui;padding:0 3px;box-sizing:border-box}
+#cb-trang{touch-action:pan-y;overscroll-behavior:contain;position:fixed;inset:0;z-index:9997;display:flex;flex-direction:column;background:#e9edf2;color:#141415}
 #cb-nut[hidden],#cb-so[hidden],#cb-trang[hidden],#cb-bat[hidden],#cb-toast[hidden]{display:none}
 #cb-trang .h{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#d93025;color:#fff}
 #cb-trang .h b{flex:1;font-size:18px}
@@ -250,10 +253,14 @@ document.body.insertAdjacentHTML("beforeend", `
 #cb-ds b{display:block}#cb-ds small{display:block;margin-top:4px;color:#6f7782;font-size:12px}
 #cb-toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:10000;padding:12px;border-radius:12px;background:#111;color:#fff;white-space:pre-wrap}
 </style>
-<button id="cb-nut" hidden>🔔 Cảnh báo<span id="cb-so" hidden></span></button>
 <div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">←</button><b>Cảnh báo</b><button id="cb-tai" aria-label="Tải lại">⟳</button></div>
 <button id="cb-bat" hidden>Bật thông báo trên máy này</button><div id="cb-tt" role="status"></div><div id="cb-ds"></div></div>
 <div id="cb-toast" role="alert" hidden></div>`);
+// nút chuông trên thanh đầu trang, cùng kiểu nút tìm kiếm
+$("sbtn").insertAdjacentHTML("beforebegin", `<button class="ib" id="cb-nut" type="button" aria-label="Cảnh báo" hidden>${svg("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4").replace('width="24" height="24"', 'width="22" height="22"')}<span id="cb-so" hidden></span></button>`);
+// không cho phóng to trang cảnh báo (kể cả iPhone)
+for (const ev of ["gesturestart", "gesturechange", "touchmove", "dblclick"])
+  $("cb-trang").addEventListener(ev, e => { if (ev !== "touchmove" || e.touches.length > 1) e.preventDefault(); }, { passive: false });
 let cbDs = [], cbAi = "", cbNhip = 0;
 const cbDoc = () => Number(localStorage.getItem("cb_read")) || 0;
 function cbVe() {
@@ -297,7 +304,7 @@ addEventListener("click", function hoi() {
 }, true);
 setInterval(() => {
   const now = auth().mnv || "";
-  $("cb-nut").hidden = !now || document.getElementById("drawer")?.hidden === false;
+  $("cb-nut").hidden = !now;
   if (!now) $("cb-trang").hidden = true;
   if (now !== cbAi) { cbAi = now; if (now) cbTai(); }
 }, 300);
