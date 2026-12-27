@@ -1,4 +1,5 @@
 import "./config.js";
+const CHAT_ON = false; // tạm ẩn chat nhóm, đổi thành true để mở lại
 const V = "https://www.gstatic.com/firebasejs/13.5.0/firebase-";
 const auth = () => window.ccrAuth?.() || {};
 const name = () => window.findUser?.(auth().mnv)?.fullName || auth().mnv;
@@ -56,7 +57,7 @@ async function api(body) {
   return r;
 }
 async function load() {
-  if (busy || !owner || document.hidden) return;
+  if (!CHAT_ON || busy || !owner || document.hidden) return;
   busy = true;
   try {
     const { items } = await api({ action: "list", after: last });
@@ -112,7 +113,7 @@ async function push() {
   const messaging = M.getMessaging(window.chatApp ||= initializeApp(self.FIREBASE_CONFIG));
   if (!window.chatReady) {
     window.chatReady = true;
-    M.onMessage(messaging, load);
+    M.onMessage(messaging, p => { load(); window.ccrCanhBaoMoi?.(p.notification); });
     M.onRegistered(messaging, async id => {
       fid = id; localStorage.setItem("chat_fid", id);
       await api({ action: "on", fid: id });
@@ -202,7 +203,7 @@ $("ccrchat-more").onclick = () => openTray("quick", ["Đã nhận", "OK", "Đang
   t => { input.value = t; tray.hidden = true; bar(); });
 function sync() {
   const now = auth().mnv || "";
-  $("ccrchat-cb").hidden = !now || document.getElementById("drawer")?.hidden === false;
+  $("ccrchat-cb").hidden = !CHAT_ON || !now || document.getElementById("drawer")?.hidden === false;
   if (!btn.hidden && !btn.style.left) {
     const pos = JSON.parse(localStorage.getItem("chat_pos") || "null");
     if (pos) place(...pos);
@@ -231,3 +232,74 @@ vv?.addEventListener("scroll", () => panel.style.top = vv.offsetTop + "px");
 $("ccrchat-ct").addEventListener("focus", () => panel.classList.add("kb"));
 $("ccrchat-ct").addEventListener("blur", () => panel.classList.remove("kb"));
 $("ccrchat-cb").addEventListener("click", fit);
+
+// ===== TRANG CẢNH BÁO =====
+document.body.insertAdjacentHTML("beforeend", `
+<style>
+#cb-nut{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9996;border:0;border-radius:28px;padding:14px 18px;background:#d93025;color:#fff;font-size:16px;box-shadow:0 4px 14px #d9302555}
+#cb-so{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#111;font:bold 13px/22px system-ui;padding:0 4px;box-sizing:border-box}
+#cb-trang{position:fixed;inset:0;z-index:9997;display:flex;flex-direction:column;background:#e9edf2;color:#141415}
+#cb-nut[hidden],#cb-so[hidden],#cb-trang[hidden],#cb-bat[hidden],#cb-toast[hidden]{display:none}
+#cb-trang .h{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#d93025;color:#fff}
+#cb-trang .h b{flex:1;font-size:18px}
+#cb-trang .h button{min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:#fff;font-size:22px}
+#cb-bat{margin:10px;padding:12px;border:0;border-radius:12px;background:#0068ff;color:#fff;font-size:16px}
+#cb-tt{text-align:center;font-size:13px;color:#555;padding:6px}
+#cb-ds{flex:1;overflow:auto;padding:0 10px calc(16px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
+#cb-ds article{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#cb-ds b{display:block}#cb-ds small{display:block;margin-top:4px;color:#6f7782;font-size:12px}
+#cb-toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:10000;padding:12px;border-radius:12px;background:#111;color:#fff;white-space:pre-wrap}
+</style>
+<button id="cb-nut" hidden>🔔 Cảnh báo<span id="cb-so" hidden></span></button>
+<div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">←</button><b>Cảnh báo</b><button id="cb-tai" aria-label="Tải lại">⟳</button></div>
+<button id="cb-bat" hidden>Bật thông báo trên máy này</button><div id="cb-tt" role="status"></div><div id="cb-ds"></div></div>
+<div id="cb-toast" role="alert" hidden></div>`);
+let cbDs = [], cbAi = "", cbNhip = 0;
+const cbDoc = () => Number(localStorage.getItem("cb_read")) || 0;
+function cbVe() {
+  if (!$("cb-trang").hidden && cbDs.length) localStorage.setItem("cb_read", cbDs[0].time);
+  const n = cbDs.filter(x => x.time > cbDoc()).length;
+  $("cb-so").hidden = !n; $("cb-so").textContent = n > 9 ? "9+" : n;
+  $("cb-ds").replaceChildren(...cbDs.map(x => {
+    const a = document.createElement("article"), t = document.createElement("b"), g = document.createElement("small");
+    t.textContent = x.title; g.textContent = new Date(x.time).toLocaleString("vi-VN");
+    a.append(t, x.body, g); return a;
+  }));
+}
+async function cbTai() {
+  try {
+    cbDs = (await api({ action: "canhbao" })).items; cbVe();
+    $("cb-tt").textContent = cbDs.length ? "" : "Chưa có cảnh báo nào.";
+  } catch (e) { $("cb-tt").textContent = "Không tải được: " + e.message; }
+}
+async function cbBat() {
+  try {
+    if (!window.Notification) throw new Error("Trên iPhone hãy thêm app vào màn hình chính trước");
+    if (await Notification.requestPermission() !== "granted") throw new Error("Bạn chưa cho phép thông báo");
+    await push(); $("cb-bat").hidden = true; $("cb-tt").textContent = "Đã bật thông báo";
+  } catch (e) { $("cb-tt").textContent = e.message; }
+}
+window.ccrCanhBaoMoi = n => {
+  if (!n) return;
+  $("cb-toast").textContent = n.title + "\n" + n.body; $("cb-toast").hidden = false;
+  setTimeout(() => $("cb-toast").hidden = true, 8000); cbTai();
+};
+$("cb-toast").onclick = () => $("cb-toast").hidden = true;
+$("cb-nut").onclick = () => { $("cb-trang").hidden = false; $("cb-bat").hidden = window.Notification?.permission === "granted"; cbVe(); cbTai(); };
+$("cb-dong").onclick = () => $("cb-trang").hidden = true;
+$("cb-tai").onclick = cbTai;
+$("cb-bat").onclick = cbBat;
+// chạm lần đầu sau khi đăng nhập thì tự hỏi quyền thông báo
+addEventListener("click", function hoi() {
+  if (!auth().mnv) return;
+  removeEventListener("click", hoi, true);
+  if (window.Notification?.permission === "default") cbBat();
+}, true);
+setInterval(() => {
+  const now = auth().mnv || "";
+  $("cb-nut").hidden = !now || document.getElementById("drawer")?.hidden === false;
+  if (!now) $("cb-trang").hidden = true;
+  if (now !== cbAi) { cbAi = now; if (now) cbTai(); }
+}, 300);
+// đang mở trang: tải mỗi phút, đang đóng: 5 phút
+setInterval(() => { if (cbAi && !document.hidden && (++cbNhip % 5 === 0 || !$("cb-trang").hidden)) cbTai(); }, 60000);
