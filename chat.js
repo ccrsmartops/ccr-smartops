@@ -117,8 +117,9 @@ async function push() {
     M.onRegistered(messaging, async id => {
       fid = id; localStorage.setItem("chat_fid", id);
       const tb = t => { const el = document.getElementById("cb-tb"); if (el) el.textContent = t; };
-      try { await api({ action: "on", fid: id }); tb("Máy này đã đăng ký nhận thông báo"); }
-      catch (e) { tb("Chưa đăng ký được máy này: " + e.message); }
+      try { await api({ action: "on", fid: id }); localStorage.setItem("cb_ok", "1"); tb(""); }
+      catch (e) { localStorage.removeItem("cb_ok"); tb("Chưa đăng ký được máy này: " + e.message); }
+      window.ccrCbNut?.();
     });
   }
   await M.register(messaging, { vapidKey: self.VAPID_KEY, serviceWorkerRegistration: reg });
@@ -211,6 +212,7 @@ function sync() {
     if (pos) place(...pos);
   }
   if (now === owner) return;
+  if (!now) localStorage.removeItem("cb_ok");
   if (!now && fid) api({ action: "off", fid }).catch(() => {});
   owner = now; last = 0; $("ccrchat-cl").textContent = ""; $("ccrchat-cp").hidden = true;
   unread.clear(); badge(); load();
@@ -253,13 +255,16 @@ body>header .logo{font-size:16px;gap:6px}body>header .ib{width:36px}body>header 
 #cb-tb,#cb-tt{text-align:center;font-size:13px;color:var(--mut,#6f7782);padding:6px 16px 0}
 #cb-ds{flex:1;overflow:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
 #cb-ds h4{margin:16px 2px 8px;font-size:13px;font-weight:600;color:var(--mut,#6f7782)}
-#cb-ds article{display:flex;gap:12px;background:var(--card,#f8f8f9);border:1px solid var(--line,#dee1e5);border-radius:16px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
-#cb-ds i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card2,#f2f4f5);color:var(--acct,#116acf)}
-#cb-ds .vuot i{background:#e5252a18;color:#d93025}
-#cb-ds div{flex:1;min-width:0;white-space:pre-wrap}
-#cb-ds b{display:block;font-size:15px;font-weight:600}
-#cb-ds p{margin:2px 0 0;font-size:15px}
-#cb-ds small{display:block;margin-top:4px;color:var(--mut,#6f7782);font-size:13px}
+#cb-ds section{background:var(--card,#f8f8f9);border:1px solid var(--line,#dee1e5);border-radius:16px;padding:0 14px}
+#cb-ds article{padding:10px 0;overflow-wrap:anywhere}
+#cb-ds article+article{border-top:1px solid var(--line,#dee1e5)}
+#cb-ds article div{display:flex;align-items:center;gap:8px}
+#cb-ds i{flex:none;width:8px;height:8px;border-radius:4px;background:var(--acct,#116acf)}
+#cb-ds .vuot i{background:#d93025}
+#cb-ds b{flex:1;min-width:0;font-size:15px;font-weight:600}
+#cb-ds small{flex:none;color:var(--mut,#6f7782);font-size:13px}
+#cb-ds p{margin:2px 0 0 16px;font-size:14px;color:var(--mut,#6f7782);white-space:pre-wrap}
+#cb-ds .vuot p{color:var(--ink,#141415)}
 #cb-toast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:10000;padding:12px;border-radius:12px;background:#111;color:#fff;white-space:pre-wrap}
 </style>
 <div id="cb-trang" hidden><div class="h"><button id="cb-dong" aria-label="Đóng">${svg("M15 5l-7 7 7 7")}</button><b>Cảnh báo</b><button id="cb-xoa" aria-label="Xoá thông báo">${svg("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5")}</button><button id="cb-tai" aria-label="Tải lại">${svg("M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5")}</button></div>
@@ -278,22 +283,21 @@ function cbVe() {
   const n = cbDs.filter(x => x.time > cbDoc()).length;
   $("cb-so").hidden = !n; $("cb-so").textContent = n > 9 ? "9+" : n;
   const ds = [];
-  let ngay = "";
+  let ngay = "", nhom;
   for (const x of cbDs) {
     const d = new Date(x.time), n = d.toLocaleDateString("vi-VN");
     if (n !== ngay) {
       const h = document.createElement("h4");
       h.textContent = n === new Date().toLocaleDateString("vi-VN") ? "Hôm nay" : n;
-      ds.push(h); ngay = n;
+      nhom = document.createElement("section"); ds.push(h, nhom); ngay = n;
     }
-    const a = document.createElement("article"), i = document.createElement("i"), box = document.createElement("div");
-    const t = document.createElement("b"), p = document.createElement("p"), g = document.createElement("small");
+    const a = document.createElement("article"), dong = document.createElement("div"), p = document.createElement("p");
+    const t = document.createElement("b"), g = document.createElement("small");
     if (x.title.includes("VƯỢT")) a.className = "vuot";
-    i.innerHTML = svg(x.title.includes("Thử") ? "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" : "M12 3l10 18H2zM12 10v5M12 18v.5");
     t.textContent = x.title.replace(/^[^\p{L}\p{N}]+/u, "");
+    g.textContent = d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
     p.textContent = x.body;
-    g.textContent = d.toLocaleTimeString("vi-VN");
-    box.append(t, p, g); a.append(i, box); ds.push(a);
+    dong.append(document.createElement("i"), t, g); a.append(dong, p); nhom.append(a);
   }
   $("cb-ds").replaceChildren(...ds);
 }
@@ -307,16 +311,21 @@ async function cbBat() {
   try {
     if (!window.Notification) throw new Error("Trên iPhone hãy thêm app vào màn hình chính trước");
     if (await Notification.requestPermission() !== "granted") throw new Error("Bạn chưa cho phép thông báo");
-    await push(); $("cb-bat").hidden = true;
+    await push(); cbNutDk();
   } catch (e) { $("cb-tt").textContent = e.message; }
 }
+// đã đăng ký thì ẩn nút
+function cbNutDk() {
+  $("cb-bat").hidden = window.Notification?.permission === "granted" && localStorage.getItem("cb_ok") === "1";
+}
+window.ccrCbNut = cbNutDk;
 window.ccrCanhBaoMoi = n => {
   if (!n) return;
   $("cb-toast").textContent = n.title + "\n" + n.body; $("cb-toast").hidden = false;
   setTimeout(() => $("cb-toast").hidden = true, 8000); cbTai();
 };
 $("cb-toast").onclick = () => $("cb-toast").hidden = true;
-$("cb-nut").onclick = () => { $("cb-trang").hidden = false; $("cb-bat").hidden = false; $("cb-bat").textContent = window.Notification?.permission === "granted" ? "Đăng ký lại thông báo cho máy này" : "Bật thông báo trên máy này"; cbVe(); cbTai(); };
+$("cb-nut").onclick = () => { $("cb-trang").hidden = false; cbNutDk(); cbVe(); cbTai(); };
 $("cb-dong").onclick = () => $("cb-trang").hidden = true;
 $("cb-tai").onclick = cbTai;
 $("cb-xoa").onclick = () => {
