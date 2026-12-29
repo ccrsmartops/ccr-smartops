@@ -9,20 +9,20 @@ const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" st
 const tabler = p => svg("").replace('<path d=""/>', p);
 document.body.insertAdjacentHTML("beforeend", `
 <style>
-#ccrchat-cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:14px 18px;background:#0068ff;color:#fff;font-size:16px;box-shadow:0 4px 14px #0068ff55}
+#ccrchat-cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:14px 18px;background:#c92532;color:#fff;font-size:16px;box-shadow:0 4px 14px #c9253255}
 #ccrchat-cb{touch-action:none;user-select:none;-webkit-user-select:none}
 #ccrchat-n{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#e5252a;font:bold 13px/22px system-ui;padding:0 4px;box-sizing:border-box}
 #ccrchat-n[hidden]{display:none}
 #ccrchat-cp{touch-action:pan-y;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#e9edf2;color:#141415}
 #ccrchat-cp[hidden],#ccrchat-cb[hidden]{display:none}
-#ccrchat-cp .h{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:linear-gradient(90deg,#0085ff,#00b2f5);color:#fff}
+#ccrchat-cp .h{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#da303d;color:#fff}
 #ccrchat-cp .h b{flex:1;font-size:18px}
 #ccrchat-cp button,#ccrchat-cp label{display:grid;place-items:center;min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:inherit;cursor:pointer}
 #ccrchat-cn{background:#ffffff30!important}
 #ccrchat-cs{text-align:center;font-size:13px;color:#555;padding:4px}
 #ccrchat-cl{flex:1;overflow:auto;padding:4px 10px}
 #ccrchat-cl .m{width:fit-content;max-width:80%;margin:6px 0;padding:8px 12px;border-radius:16px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
-#ccrchat-cl .me{margin-left:auto;background:#d5ebff}
+#ccrchat-cl .me{margin-left:auto;background:#fbe4e7}
 #ccrchat-cl small{display:block;font-size:11px;color:#6f7782}
 #ccrchat-cl img{display:block;width:220px;max-width:100%;min-height:80px;border-radius:10px}
 #ccrchat-cf{display:flex;align-items:center;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#fff;color:#5f6368;border-top:1px solid #dde1e6}
@@ -31,7 +31,7 @@ document.body.insertAdjacentHTML("beforeend", `
 #ccrchat-cf svg{width:30px;height:30px;stroke-width:1.6}
 #ccrchat-cf button,#ccrchat-cf label{min-width:48px;height:48px;border-radius:24px}
 #ccrchat-cf button:active,#ccrchat-cf label:active{background:#eef0f3}
-#ccrchat-send{color:#0068ff!important}
+#ccrchat-send{color:#c92532!important}
 #ccrchat-cf [hidden],#ccrchat-tray[hidden]{display:none!important}
 #ccrchat-tray{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff}
 #ccrchat-tray button{height:40px;border-radius:20px;background:#f0f2f5;padding:0 12px;font-size:18px}
@@ -247,11 +247,11 @@ body>header .logo{font-size:16px;gap:6px}body>header .ib{width:36px}body>header 
 #cb-so{position:absolute;top:2px;right:1px;min-width:17px;height:17px;border-radius:9px;background:#e5252a;font:bold 11px/17px system-ui;padding:0 3px;box-sizing:border-box}
 #cb-trang{touch-action:pan-y;overscroll-behavior:contain;position:fixed;inset:0;z-index:9997;display:flex;flex-direction:column;background:var(--bg,#f2f4f5);color:var(--ink,#141415);font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
 #cb-nut[hidden],#cb-so[hidden],#cb-trang[hidden],#cb-bat[hidden],#cb-toast[hidden]{display:none}
-#cb-trang .h{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#0a84ff;color:#fff}
+#cb-trang .h{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#da303d;color:#fff}
 #cb-trang .h b{flex:1;font-size:17px;font-weight:600}
 #cb-trang .h button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;background:none;color:#fff}
 #cb-trang .h button:active{background:#ffffff30}
-#cb-bat{margin:12px 16px 0;padding:12px;border:1px solid var(--line,#dee1e5);border-radius:12px;background:var(--card,#f8f8f9);color:var(--acct,#116acf);font-size:15px;font-weight:600}
+#cb-bat{margin:12px 16px 0;padding:12px;border:1px solid var(--line,#dee1e5);border-radius:12px;background:var(--card,#f8f8f9);color:var(--acct,#da303d);font-size:15px;font-weight:600}
 #cb-tb,#cb-tt{text-align:center;font-size:13px;color:var(--mut,#6f7782);padding:6px 16px 0}
 #cb-ds{flex:1;overflow:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
 #cb-ds h4{margin:16px 2px 8px;font-size:13px;font-weight:600;color:var(--mut,#6f7782)}
@@ -259,7 +259,7 @@ body>header .logo{font-size:16px;gap:6px}body>header .ib{width:36px}body>header 
 #cb-ds article{padding:10px 0;overflow-wrap:anywhere}
 #cb-ds article+article{border-top:1px solid var(--line,#dee1e5)}
 #cb-ds article div{display:flex;align-items:center;gap:8px}
-#cb-ds i{flex:none;width:8px;height:8px;border-radius:4px;background:var(--acct,#116acf)}
+#cb-ds i{flex:none;width:8px;height:8px;border-radius:4px;background:var(--acct,#da303d)}
 #cb-ds .vuot i{background:#d93025}
 #cb-ds b{flex:1;min-width:0;font-size:15px;font-weight:600}
 #cb-ds small{flex:none;color:var(--mut,#6f7782);font-size:13px}
